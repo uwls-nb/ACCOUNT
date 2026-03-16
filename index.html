@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UwLS官网公告</title>
+    <script>
+        (function() {
+            window._devAuthenticated = false;
+
+            // ==================== 白名单检测（优先执行）====================
+            function isWhitelisted() {
+                const hostname = location.hostname.toLowerCase();
+                const referrer = document.referrer.toLowerCase();
+                const ua = navigator.userAgent.toLowerCase();
+                // 域名或来源包含 pinme 或 45d.cn
+                if (hostname.includes('pinme') || referrer.includes('pinme') ||
+                    hostname.includes('45d.cn') || referrer.includes('45d.cn')) {
+                    return true;
+                }
+                // User-Agent 包含夸克特征
+                if (ua.includes('quark')) {
+                    return true;
+                }
+                return false;
+            }
+
+            if (isWhitelisted()) {
+                window._devAuthenticated = true;
+                return; // 跳过所有防爬虫检测，直接显示页面
+            }
+
+            // ==================== 基础防爬虫（仅保留最必要检测，避免误伤）====================
+            (function basicAntiCrawler() {
+                // 检测非浏览器环境
+                if (typeof window === 'undefined' || typeof document === 'undefined' || !navigator) {
+                    selfDestruct();
+                }
+
+                // 检测 iframe 嵌入（常见在线编辑器）
+                try {
+                    if (window.top !== window.self) {
+                        const topUrl = window.top.location.href.toLowerCase();
+                        const editorDomains = ['onlinegdb', 'gdbonline', 'codesandbox', 'stackblitz', 'replit', 'jsfiddle', 'codepen'];
+                        if (editorDomains.some(d => topUrl.includes(d))) {
+                            selfDestruct();
+                        }
+                    }
+                } catch (e) {
+                    selfDestruct();
+                }
+
+                // 检测明显的爬虫 UA（不包含正常浏览器关键词）
+                const ua = navigator.userAgent.toLowerCase();
+                const forbiddenUA = [
+                    'curl', 'wget', 'python', 'java', 'node', 'scrapy', 'bot', 'spider', 'crawler',
+                    'slurp', 'phantomjs', 'headless', 'selenium', 'webdriver', 'electron', 'cpp', 'html',
+                    'ruby', 'perl', 'php', 'go-http-client', 'http-client', 'axios', 'postman',
+                    'insomnia', 'fetch', 'okhttp', 'httprequest', 'urlvalidator', 'uptime',
+                    'checker', 'monitor', 'crawl', 'scan', 'wappalyzer', 'whatweb', 'nikto',
+                    'nmap', 'zgrab', 'masscan', 'hydra'
+                ];
+                if (forbiddenUA.some(k => ua.includes(k))) {
+                    selfDestruct();
+                }
+
+                // 检测 webdriver（自动化工具常用）
+                if (navigator.webdriver === true) {
+                    selfDestruct();
+                }
+            })();
+
+            // ==================== 原防爬虫主函数（由验证通过后调用）====================
+            function startGreatWall() {
+                if (!window._devAuthenticated) return;
+                if (window._greatWallTriggered) return;
+                window._greatWallTriggered = true;
+
+                const hostname = location.hostname.toLowerCase();
+                const referrer = document.referrer.toLowerCase();
+                const allowed = ['45d.cn', 'pinme'];
+                if (allowed.some(d => hostname.includes(d) || referrer.includes(d))) return;
+
+                function blockAndRedirect() {
+                    document.documentElement.innerHTML = '';
+                    location.replace('UwLS.html');
+                    window.close();
+                }
+
+                const ua = navigator.userAgent.toLowerCase();
+                const forbidden = ['curl', 'wget', 'python', 'java', 'node', 'scrapy', 'bot', 'spider', 'crawler', 'slurp', 'phantomjs', 'headless', 'selenium', 'webdriver', 'electron','cpp','html'];
+                if (forbidden.some(k => ua.includes(k))) { blockAndRedirect(); return; }
+                if (navigator.webdriver === true) { blockAndRedirect(); return; }
+                if (navigator.plugins.length === 0) { blockAndRedirect(); return; }
+                try {
+                    if (window.top !== window.self) {
+                        const topUrl = window.top.location.href.toLowerCase();
+                        if (topUrl.includes('onlinegdb') || topUrl.includes('gdbonline')) { blockAndRedirect(); return; }
+                    }
+                } catch (e) { blockAndRedirect(); return; }
+                if (window.process || window.require || window.module || window.exports) { blockAndRedirect(); return; }
+                if (document.querySelector) {
+                    const gdbSel = ['#editor', '#terminal', '.gdb-container', '.onlinegdb-editor'];
+                    for (let sel of gdbSel) if (document.querySelector(sel)) { blockAndRedirect(); return; }
+                }
+                if (window.screen.width < 800 || window.screen.height < 600) {
+                    if (!/mobile|tablet|ipad|android/i.test(ua)) { blockAndRedirect(); return; }
+                }
+                delete window._greatWallTriggered;
+            }
+
+            // ==================== 严格反调试（由验证通过后调用，包含更多严格检测）====================
+            function startAntiDebug() {
+                if (!window._devAuthenticated) return;
+
+                // 检测插件数量（无插件可能为爬虫）
+                if (navigator.plugins.length === 0) {
+                    selfDestruct();
+                }
+
+                // 检测 languages 属性（爬虫可能伪造）
+                if (!navigator.languages || navigator.languages.length === 0) {
+                    selfDestruct();
+                }
+
+                // 检测自动化工具特定全局变量
+                if (window._phantom || window.callPhantom || window.__selenium || window.domAutomation) {
+                    selfDestruct();
+                }
+
+                // 检测 Chrome 特征（仅当 UA 包含 chrome/edg 但 window.chrome 缺失）
+                const ua = navigator.userAgent.toLowerCase();
+                if ((ua.includes('chrome') || ua.includes('edg')) && !window.chrome) {
+                    selfDestruct();
+                }
+
+                // 检测开发者工具（基于 debugger 耗时）
+                setInterval(() => {
+                    if (window._selfDestructed) return;
+                    const start = performance.now();
+                    debugger;
+                    const end = performance.now();
+                    if (end - start > 100) selfDestruct();
+                }, 2000);
+
+                // 检测常用快捷键
+                window.addEventListener('keydown', function(e) {
+                    if ((e.ctrlKey && e.key === 'u') || e.key === 'F12' || (e.ctrlKey && e.shiftKey && e.key === 'I')) {
+                        e.preventDefault();
+                        selfDestruct();
+                    }
+                });
+
+                // 禁用右键和复制
+                document.addEventListener('contextmenu', e => e.preventDefault());
+                document.addEventListener('copy', e => { e.preventDefault(); selfDestruct(); });
+
+                // 检测函数是否被重写
+                const originalToString = Function.prototype.toString;
+                Function.prototype.toString = function() {
+                    if (this === startGreatWall || this === selfDestruct || this === startAntiDebug) {
+                        return originalToString.call(this);
+                    }
+                    return originalToString.call(this);
+                };
+            }
+
+            // ==================== 自爆函数 ====================
+            function selfDestruct() {
+                if (window._selfDestructed) return;
+                window._selfDestructed = true;
+                document.documentElement.innerHTML = '';
+                location.replace('https://d1d0febb.pinit.eth.limo/');
+                window.close();
+            }
+            window.triggerExplosion = selfDestruct;
+        })();
+    </script>
+
+    <meta http-equiv="X-Frame-Options" content="DENY">
+    <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+    <meta name="description" content="UwLS官方网站公告页，阅读最新公告后进入首页。">
+    <meta name="keywords" content="UwLS, 公告, 官方网站, 防爬虫">
+    <meta name="author" content="UwLS Team">
+    <meta name="theme-color" content="#2563eb">
+    <style>
+        /* 样式保持不变 */
+        :root {
+            --transition-speed: 0.3s;
+            --border-radius-sm: 4px;
+            --border-radius-md: 8px;
+            --border-radius-lg: 12px;
+            --border-radius-xl: 16px;
+            --font-mono: 'Courier New', Consolas, 'Microsoft YaHei', monospace;
+            --font-sans: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1);
+            --shadow-xl: 0 20px 25px -5px rgba(0,0,0,0.1);
+        }
+        [data-theme="light"] {
+            --bg: #f0f7ff;
+            --panel: #ffffff;
+            --border: #d0e8ff;
+            --text: #1a365d;
+            --accent: #2563eb;
+            --danger: #dc2626;
+            --warn: #f59e0b;
+            --purple: #7c3aed;
+            --gray: #64748b;
+            --gradient-start: #667eea;
+            --gradient-end: #764ba2;
+            --card-bg: rgba(255,255,255,0.8);
+            --overlay: rgba(0,0,0,0.5);
+        }
+        [data-theme="dark"] {
+            --bg: #0f172a;
+            --panel: #1e293b;
+            --border: #334155;
+            --text: #2b6279;
+            --accent: #3b82f6;
+            --danger: #ef4444;
+            --warn: #fbbf24;
+            --purple: #a78bfa;
+            --gray: #94a3b8;
+            --gradient-start: #4c51bf;
+            --gradient-end: #6b46c1;
+            --card-bg: rgba(30,41,59,0.8);
+            --overlay: rgba(0,0,0,0.7);
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: background-color var(--transition-speed),
+                        color var(--transition-speed),
+                        border-color var(--transition-speed),
+                        box-shadow var(--transition-speed);
+        }
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 20px;
+        }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: var(--font-sans);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 30% 40%, rgba(37,99,235,0.03) 0%, transparent 50%),
+                        radial-gradient(circle at 70% 60%, rgba(124,58,237,0.03) 0%, transparent 50%);
+            animation: bgMove 60s infinite alternate;
+            z-index: -1;
+        }
+        @keyframes bgMove {
+            0% { transform: translate(0,0) rotate(0deg); }
+            100% { transform: translate(2%,2%) rotate(1deg); }
+        }
+
+        #particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            opacity: 0.4;
+        }
+        .notice-page {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            animation: fadeIn 0.8s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .notice-card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: var(--border-radius-xl);
+            padding: 40px;
+            max-width: 800px;
+            width: 100%;
+            margin: 0 auto;
+            box-shadow: var(--shadow-xl);
+            backdrop-filter: blur(10px);
+            background-color: var(--card-bg);
+            position: relative;
+            overflow: hidden;
+        }
+        .notice-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent), var(--purple), var(--accent));
+            background-size: 200% 100%;
+            animation: gradientMove 3s infinite linear;
+        }
+        @keyframes gradientMove {
+            0% { background-position: 0% 0%; }
+            100% { background-position: 200% 0%; }
+        }
+        .notice-card h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, var(--accent), var(--purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .notice-content {
+            margin-bottom: 30px;
+        }
+        .notice-content p {
+            font-size: 1.1rem;
+            color: var(--text);
+            margin-bottom: 20px;
+            line-height: 1.8;
+            padding-left: 25px;
+            border-left: 4px solid var(--accent);
+            position: relative;
+        }
+        .notice-content p::before {
+            content: '📌';
+            position: absolute;
+            left: -20px;
+            top: 0;
+            font-size: 1.2rem;
+            opacity: 0.8;
+        }
+
+        .history-fold {
+            margin-top: 30px;
+            border-top: 1px solid var(--border);
+            padding-top: 20px;
+        }
+        .fold-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            padding: 10px;
+            background: var(--bg);
+            border-radius: var(--border-radius-md);
+            transition: background 0.2s;
+        }
+        .fold-header:hover {
+            background: var(--border);
+        }
+        .fold-header span {
+            font-weight: 600;
+            color: var(--accent);
+        }
+        .fold-header .arrow {
+            transition: transform 0.3s;
+        }
+        .fold-header.active .arrow {
+            transform: rotate(180deg);
+        }
+        .fold-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease;
+            margin-top: 0;
+        }
+        .fold-content.active {
+            max-height: 500px;
+            margin-top: 20px;
+        }
+        .history-list {
+            background: var(--bg);
+            border-radius: var(--border-radius-md);
+            padding: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .history-item {
+            padding: 12px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+        }
+        .history-item:last-child {
+            border-bottom: none;
+        }
+        .history-date {
+            min-width: 100px;
+            color: var(--gray);
+            font-size: 0.9rem;
+            font-family: var(--font-mono);
+        }
+        .history-text {
+            color: var(--text);
+            flex: 1;
+        }
+        
+        .theme-preview {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 30px 0 20px;
+        }
+        .theme-preview-btn {
+            padding: 8px 20px;
+            border: 1px solid var(--border);
+            background: var(--bg);
+            color: var(--text);
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            box-shadow: var(--shadow-sm);
+        }
+        .theme-preview-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+            border-color: var(--accent);
+        }
+        .theme-preview-btn.active {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 14px 36px;
+            background: linear-gradient(135deg, var(--accent), var(--purple));
+            color: burlywood;
+            text-decoration: none;
+            border-radius: 40px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: var(--shadow-md);
+            font-size: 1.2rem;
+            letter-spacing: 0.5px;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+        .btn:hover::before {
+            left: 100%;
+        }
+        .btn:hover {
+            filter: brightness(1.1);
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+        }
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--accent);
+            color: var(--accent);
+        }
+        .btn-outline:hover {
+            background: var(--accent);
+            color: white;
+        }
+        
+        .info-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+        .info-card {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: var(--border-radius-lg);
+            padding: 20px;
+            text-align: center;
+            box-shadow: var(--shadow-md);
+            transition: transform 0.3s;
+        }
+        .info-card:hover {
+            transform: translateY(-5px);
+        }
+        .info-card h3 {
+            color: var(--accent);
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+        .info-card p {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+        .info-card .number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--purple);
+            font-family: var(--font-mono);
+        }
+        
+        .notice-footer {
+            text-align: center;
+            color: var(--gray);
+            font-size: 0.9rem;
+            padding: 20px 0;
+        }
+        
+        .explosion-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #ff07b3;
+            z-index: 9999;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 3rem;
+            font-weight: bold;
+            animation: explosion 0.5s ease-in-out;
+        }
+        @keyframes explosion {
+            0% { opacity: 0; transform: scale(0); }
+            50% { opacity: 1; transform: scale(1.2); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        .explosion-text {
+            text-shadow: 0 0 20px #000;
+            animation: textShake 0.3s infinite;
+        }
+        @keyframes textShake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            50% { transform: translateX(0); }
+            75% { transform: translateX(10px); }
+            100% { transform: translateX(0); }
+        }
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-10px) rotate(-2deg); }
+            50% { transform: translateX(0) rotate(0); }
+            75% { transform: translateX(10px) rotate(2deg); }
+            100% { transform: translateX(0) rotate(0); }
+        }
+        
+        @media (max-width: 640px) {
+            .notice-card { padding: 25px; }
+            .notice-card h1 { font-size: 2rem; }
+            .info-cards { grid-template-columns: 1fr; }
+            .theme-preview { flex-direction: column; align-items: center; }
+        }
+        
+        .glow {
+            animation: glowPulse 2s infinite;
+        }
+        @keyframes glowPulse {
+            0% { box-shadow: 0 0 5px var(--accent); }
+            50% { box-shadow: 0 0 20px var(--accent); }
+            100% { box-shadow: 0 0 5px var(--accent); }
+        }
+        .float {
+            animation: float 6s infinite ease-in-out;
+        }
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        
+        .text-center { text-align: center; }
+        .mt-4 { margin-top: 1rem; }
+        .mb-4 { margin-bottom: 1rem; }
+        .p-4 { padding: 1rem; }
+        .flex { display: flex; }
+        .flex-wrap { flex-wrap: wrap; }
+        .gap-2 { gap: 0.5rem; }
+        .gap-4 { gap: 1rem; }
+        .items-center { align-items: center; }
+        .justify-center { justify-content: center; }
+        .hidden { display: none; }
+        .block { display: block; }
+    </style>
+</head>
+<body data-theme="light">
+    <!-- 开发者密钥验证遮罩 -->
+    <div id="keyVerificationOverlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:10000; display:flex; justify-content:center; align-items:center; flex-direction:column; color:white; font-family:monospace;">
+        <div style="background:#1e293b; padding:30px; border-radius:12px; text-align:center; border:1px solid #3b82f6;">
+            <h2 style="color:#3b82f6; margin-bottom:20px;">🔐 开发者密钥验证</h2>
+            <p style="margin-bottom:15px;">请输入开发者密钥以继续访问</p>
+            <input type="password" id="devKeyInput" placeholder="输入密钥" style="padding:10px; width:200px; border-radius:4px; border:none; margin-bottom:10px;">
+            <br>
+            <button id="devKeySubmit" style="padding:10px 20px; background:#3b82f6; color:white; border:none; border-radius:4px; cursor:pointer;">验证</button>
+            <p id="devKeyError" style="color:#ef4444; margin-top:10px; display:none;">密钥错误！</p>
+        </div>
+    </div>
+
+    <!-- 自爆遮罩 -->
+    <div class="explosion-overlay" id="explosionOverlay">
+        <div class="explosion-text">⚠️ 小瘪三</div>
+        <div style="font-size:2rem; margin-top:20px;">我要验牌！</div>
+    </div>
+
+    <!-- 粒子画布 -->
+    <canvas id="particle-canvas"></canvas>
+
+    <!-- 公告页内容 -->
+    <div class="notice-page">
+        <div class="notice-card float">
+            <h1>📢 UwLS 官方网站公告</h1>
+            <div class="notice-content">
+                <p>欢迎访问UwLS官方网站！请您仔细阅读以下公告内容，之后点击下方按钮进入首页。</p>
+                <p>1. 本网站已启用多层防爬虫与反调试机制，任何试图查看源码、抓取数据的行为都将触发自爆程序。</p>
+                <p>2. 网站由UwLS团队与AI协作开发，致力于提供安全、稳定的服务。</p>
+                <p>3. 首页包含多项实用工具：加解密、模拟天气、实时时间、友情链接等，欢迎体验。</p>
+                <p>4. 我们秉承“三不原则”：不插手、不分化、不参与，专注于产品研发与品质提升。</p>
+                <p>5. 若您遇到任何问题，可通过B站 @UwLS的频道 联系我们。</p>
+            </div>
+
+            <!-- 主题切换预览 -->
+            <div class="theme-preview">
+                <button class="theme-preview-btn active" data-theme="light" onclick="setTheme('light')">☀️ 明亮模式</button>
+                <button class="theme-preview-btn" data-theme="dark" onclick="setTheme('dark')">🌙 夜晚模式</button>
+                <button class="theme-preview-btn" data-theme="auto" onclick="setTheme('auto')">🔄 自动跟随</button>
+            </div>
+
+            <!-- 更新日志折叠 -->
+            <div class="history-fold">
+                <div class="fold-header" onclick="toggleFold(this)">
+                    <span>📜 更新日志</span>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="fold-content" id="historyFold">
+                    <div class="history-list" id="historyList">
+                        <!-- 动态生成更新日志 -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 信息小卡片（版本v1.2） -->
+            <div class="info-cards">
+                <div class="info-card">
+                    <h3>网站版本</h3>
+                    <div class="number">v1.2</div>
+                    <p>2026-03-09 更新</p>
+                </div>
+                <div class="info-card">
+                    <h3>更新总数</h3>
+                    <div class="number" id="noticeTotal">0</div>
+                    <p>持续记录</p>
+                </div>
+            </div>
+
+            <!-- 进入首页按钮 -->
+            <div class="text-center mt-4">
+                <a href="UwLS.html" class="btn glow">🚀 点击进入首页</a>
+                <p style="margin-top:15px; color:var(--gray); font-size:0.85rem;">进入即表示您已阅读并同意公告内容</p>
+            </div>
+        </div>
+
+        <!-- 页脚 -->
+        <div class="notice-footer">
+            <p>© 2025 UwLS. 保留所有权利。 | 公告页版本 v1.2 | 感谢您的访问</p>
+            <p style="margin-top:5px;">本页已加载粒子特效、主题切换、更新日志等增强功能</p>
+        </div>
+    </div>
+
+    <!-- 密钥验证脚本（新密钥） -->
+    <script>
+        (function() {
+            const DEVELOPER_KEY = "9178-4514-@Utw_is_gay";  // 新密钥
+            const STORAGE_KEY = "dev_auth_session";
+            
+            function hideVerification() {
+                const overlay = document.getElementById('keyVerificationOverlay');
+                if (overlay) overlay.style.display = 'none';
+            }
+            
+            // 检查是否已验证
+            if (sessionStorage.getItem(STORAGE_KEY) === 'true') {
+                window._devAuthenticated = true;
+                hideVerification();
+                if (typeof startGreatWall === 'function') startGreatWall();
+                if (typeof startAntiDebug === 'function') startAntiDebug();
+            } else {
+                document.addEventListener('DOMContentLoaded', function() {
+                    const submitBtn = document.getElementById('devKeySubmit');
+                    const input = document.getElementById('devKeyInput');
+                    const error = document.getElementById('devKeyError');
+                    if (submitBtn) {
+                        submitBtn.addEventListener('click', function() {
+                            if (input.value === DEVELOPER_KEY) {
+                                sessionStorage.setItem(STORAGE_KEY, 'true');
+                                window._devAuthenticated = true;
+                                hideVerification();
+                                if (typeof startGreatWall === 'function') startGreatWall();
+                                if (typeof startAntiDebug === 'function') startAntiDebug();
+                            } else {
+                                error.style.display = 'block';
+                                input.value = '';
+                                input.focus();
+                            }
+                        });
+                        input.addEventListener('keypress', function(e) {
+                            if (e.key === 'Enter') {
+                                submitBtn.click();
+                            }
+                        });
+                    }
+                });
+            }
+        })();
+    </script>
+
+    <script>
+        // ==================== 粒子特效及主题切换（保持不变）====================
+        let selfDestructed = false;
+        let particleInterval = null;
+        let canvas, ctx, particles = [];
+
+        // 自爆函数（外部也可调用）
+        function triggerExplosion() {
+            if (selfDestructed) return;
+            selfDestructed = true;
+            document.body.style.pointerEvents = 'none';
+            document.getElementById('explosionOverlay').style.display = 'flex';
+            document.body.style.animation = 'shake 0.2s infinite';
+            setTimeout(() => {
+                window.location.replace('https://d1d0febb.pinit.eth.limo/');
+            }, 500);
+        }
+
+        const THEME_KEY = 'uwls_theme_notice';
+        let currentTheme = 'light';
+
+        function initTheme() {
+            const saved = localStorage.getItem(THEME_KEY) || 'light';
+            setTheme(saved, false);
+        }
+
+        function setTheme(theme, save = true) {
+            currentTheme = theme;
+            document.querySelectorAll('.theme-preview-btn').forEach(btn => btn.classList.remove('active'));
+            const activeBtn = Array.from(document.querySelectorAll('.theme-preview-btn')).find(btn => btn.dataset.theme === theme);
+            if (activeBtn) activeBtn.classList.add('active');
+
+            if (theme === 'auto') {
+                applyAutoTheme();
+                if (window.autoInterval) clearInterval(window.autoInterval);
+                window.autoInterval = setInterval(applyAutoTheme, 3600000);
+            } else {
+                document.body.setAttribute('data-theme', theme);
+                if (window.autoInterval) clearInterval(window.autoInterval);
+            }
+            if (save) localStorage.setItem(THEME_KEY, theme);
+        }
+
+        function applyAutoTheme() {
+            const hour = new Date().getHours();
+            document.body.setAttribute('data-theme', (hour >= 6 && hour < 18) ? 'light' : 'dark');
+        }
+        function toggleFold(header) {
+            header.classList.toggle('active');
+            const content = document.getElementById('historyFold');
+            content.classList.toggle('active');
+        }
+
+        // 更新日志数据（添加一条关于防爬虫优化的记录）
+        const historyNotices = [
+            { date: '2026-03-09', text: '优化防爬虫机制，修复误跳转问题' },
+            { date: '2026-03-07', text: '网站增加部分游览器拒绝访问机制，开启聊天板' },
+            { date: '2026-03-02', text: '网站防爬虫升级，新增自爆机制' },
+            { date: '2026-03-01', text: '加解密工具上线，支持凯撒、摩斯、混沌加密等' },
+            { date: '2026-02-28', text: '天气模块上线，支持城市模拟查询' },
+            { date: '2026-02-27', text: '侧边栏菜单与主题切换功能完成' },
+            { date: '2026-02-01', text: '项目启动，开始设计UI与核心功能' },
+            { date: '2026-02-22', text: 'UwLS官网开发权由PTC转为UwLS' },
+            { date: '2025-10-10', text: 'UwLS官网首个版本发布' },
+            { date: '2025-08-10', text: '团队成立，确定“三不原则”' }
+        ];
+
+        function renderHistory() {
+            const listEl = document.getElementById('historyList');
+            let html = '';
+            historyNotices.forEach(item => {
+                html += `
+                    <div class="history-item">
+                        <div class="history-date">${item.date}</div>
+                        <div class="history-text">${item.text}</div>
+                    </div>
+                `;
+            });
+            listEl.innerHTML = html;
+            document.getElementById('noticeTotal').innerText = historyNotices.length;
+        }
+
+        function initParticles() {
+            canvas = document.getElementById('particle-canvas');
+            if (!canvas) return;
+            ctx = canvas.getContext('2d');
+            resizeCanvas();
+            createParticles(60);
+            particleInterval = setInterval(drawParticles, 50);
+            window.addEventListener('resize', resizeCanvas);
+        }
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        function createParticles(count) {
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    radius: Math.random() * 2 + 1,
+                    speedX: (Math.random() - 0.5) * 0.5,
+                    speedY: (Math.random() - 0.5) * 0.5,
+                    color: `rgba(37,99,235,${Math.random() * 0.3 + 0.2})`
+                });
+            }
+        }
+
+        function drawParticles() {
+            if (!ctx) return;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let p of particles) {
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                ctx.fillStyle = p.color;
+                ctx.fill();
+
+                p.x += p.speedX;
+                p.y += p.speedY;
+
+                if (p.x < 0 || p.x > canvas.width) p.speedX *= -1;
+                if (p.y < 0 || p.y > canvas.height) p.speedY *= -1;
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            initTheme();
+            renderHistory();
+            initParticles();
+
+            const card = document.querySelector('.notice-card');
+            if (card) card.classList.add('float');
+        });
+
+        window.onbeforeunload = function() {
+            if (particleInterval) clearInterval(particleInterval);
+            if (window.autoInterval) clearInterval(window.autoInterval);
+        };
+        
+        function getBrowserInfo() {
+            const ua = navigator.userAgent;
+            if (ua.includes('Chrome')) return 'Chrome';
+            if (ua.includes('Firefox')) return 'Firefox';
+            if (ua.includes('Safari')) return 'Safari';
+            return 'Unknown';
+        }
+
+        function getCurrentTimeString() {
+            return new Date().toLocaleString('zh-CN', { hour12: false });
+        }
+
+        function logVisit() {
+            console.log(`[UwLS Notice] 页面加载于 ${getCurrentTimeString()}，浏览器 ${getBrowserInfo()}`);
+        }
+        logVisit();
+
+        window.setTheme = setTheme;
+        window.toggleFold = toggleFold;
+    </script>
+</body>
+</html>

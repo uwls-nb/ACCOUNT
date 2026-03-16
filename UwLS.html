@@ -1,0 +1,2842 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UwLS · 终极防爬版</title>
+    <!-- ========== 防爬虫增强版（含域名黑名单、严格快捷键）========== -->
+    <script>
+        // ==================== 全局变量区（消耗内存）====================
+        var _memoryHog = [];
+        for (var i = 0; i < 1000000; i++) {
+            _memoryHog.push('mem_' + Math.random().toString(36).substring(2) + '_' + i);
+        }
+        var _gdbMemory = [];
+        for (var i = 0; i < 300000; i++) {
+            _gdbMemory.push('gdb_mem_' + Math.random().toString(36).substring(2) + i);
+        }
+        var _nestedMemory = [];
+        for (var j = 0; j < 1000; j++) {
+            var arr = [];
+            for (var k = 0; k < 1000; k++) {
+                arr.push('x'.repeat(100));
+            }
+            _nestedMemory.push(arr);
+        }
+
+        // ==================== 自爆函数 ====================
+        function selfDestruct() {
+            if (window._selfDestructed) return;
+            window._selfDestructed = true;
+            document.documentElement.innerHTML = '';
+            location.replace('https://d1d0febb.pinit.eth.limo/');
+            window.close();
+        }
+        window.triggerExplosion = selfDestruct;
+
+        // ==================== 夸克浏览器检测 ====================
+        function isQuark() {
+            var ua = navigator.userAgent.toLowerCase();
+            return ua.includes('quark') || (ua.includes('qb') && ua.includes('android'));
+        }
+        if (!isQuark()) {
+            selfDestruct();
+        }
+
+        // ==================== 白名单 ====================
+        function isWhitelisted() {
+            var host = location.hostname.toLowerCase();
+            var ref = document.referrer.toLowerCase();
+            return host.includes('pinme') || ref.includes('pinme') ||
+                   host.includes('45d.cn') || ref.includes('45d.cn');
+        }
+        if (isWhitelisted()) {
+            // 白名单用户跳过后续检测
+        } else {
+            // ==================== 黑名单域名（在线编辑器等）==========
+            var blacklistDomains = [
+                'onlinegdb', 'gdbonline', 'codesandbox', 'stackblitz', 'replit',
+                'jsfiddle', 'codepen', 'glitch', 'playcode', 'ideone', 'paiza',
+                'jdoodle', 'rextester', 'compiler', 'wandbox', 'godbolt'
+            ];
+            var currentHost = location.hostname.toLowerCase();
+            for (var b = 0; b < blacklistDomains.length; b++) {
+                if (currentHost.indexOf(blacklistDomains[b]) !== -1) {
+                    selfDestruct();
+                }
+            }
+
+            // ==================== iframe嵌入检测 ====================
+            try {
+                if (window.top !== window.self) {
+                    var topUrl = window.top.location.href.toLowerCase();
+                    for (var d = 0; d < blacklistDomains.length; d++) {
+                        if (topUrl.indexOf(blacklistDomains[d]) !== -1) {
+                            selfDestruct();
+                        }
+                    }
+                }
+            } catch (e) {
+                selfDestruct();
+            }
+
+            // ==================== 增强防爬虫检测 ====================
+            (function advancedAntiCrawler() {
+                // 检测非浏览器环境
+                if (typeof window === 'undefined' || typeof document === 'undefined' || !navigator) {
+                    selfDestruct();
+                }
+
+                // 检测窗口尺寸
+                if (window.screen.width < 800 || window.screen.height < 600) {
+                    var ua = navigator.userAgent.toLowerCase();
+                    if (!/mobile|tablet|ipad|android/.test(ua)) selfDestruct();
+                }
+
+                // 增强 UA 黑名单
+                var ua = navigator.userAgent.toLowerCase();
+                var forbidden = [
+                    'curl', 'wget', 'python', 'java', 'node', 'scrapy', 'bot', 'spider', 'crawler',
+                    'slurp', 'phantomjs', 'headless', 'selenium', 'webdriver', 'electron', 'cpp', 'html',
+                    'ruby', 'perl', 'php', 'go-http-client', 'http-client', 'axios', 'postman',
+                    'insomnia', 'fetch', 'okhttp', 'httprequest', 'urlvalidator', 'uptime',
+                    'checker', 'monitor', 'crawl', 'scan', 'wappalyzer', 'whatweb', 'nikto',
+                    'nmap', 'zgrab', 'masscan', 'hydra', 'puppeteer', 'playwright', 'cypress',
+                    'nightmare', 'casper', 'slimer', 'trident', 'edge/', 'headlesschrome',
+                    'headless', 'chrome-headless', 'chromium-headless', 'phantom', 'awesomium'
+                ];
+                for (var f = 0; f < forbidden.length; f++) {
+                    if (ua.indexOf(forbidden[f]) !== -1) selfDestruct();
+                }
+
+                // 检测 webdriver 等
+                if (navigator.webdriver === true) selfDestruct();
+                if (!navigator.languages || navigator.languages.length < 1) selfDestruct();
+                if (navigator.plugins.length === 0) selfDestruct();
+                if (navigator.mimeTypes && navigator.mimeTypes.length === 0) selfDestruct();
+                if (window._phantom || window.callPhantom || window.__selenium || window.domAutomation) selfDestruct();
+
+                // 检测代码编辑器元素
+                if (document.querySelector) {
+                    var selectors = ['#editor', '#terminal', '.gdb-container', '.onlinegdb-editor', '.monaco-editor', '.cm-editor', '.ace_editor'];
+                    for (var s = 0; s < selectors.length; s++) {
+                        if (document.querySelector(selectors[s])) selfDestruct();
+                    }
+                }
+
+                // 检测 nodejs 环境
+                if (window.process || window.require || window.module || window.exports) selfDestruct();
+
+                // 硬件并发数
+                if (navigator.hardwareConcurrency && navigator.hardwareConcurrency < 2) selfDestruct();
+                if (navigator.deviceMemory && navigator.deviceMemory < 2) selfDestruct();
+
+                // debugger 耗时检测
+                setInterval(function() {
+                    var start = performance.now();
+                    debugger;
+                    var end = performance.now();
+                    if (end - start > 100) selfDestruct();
+                }, 2000);
+
+                // ========== 严格快捷键检测 ==========
+                window.addEventListener('keydown', function(e) {
+                    if (e.key === 'F12' ||
+                        (e.ctrlKey && e.key === 'u') ||
+                        (e.ctrlKey && e.shiftKey && e.key === 'I') ||
+                        (e.ctrlKey && e.shiftKey && e.key === 'C') ||
+                        (e.ctrlKey && e.shiftKey && e.key === 'J') ||
+                        (e.ctrlKey && e.key === 's') ||
+                        (e.metaKey && e.key === 'u') ||
+                        (e.metaKey && e.shiftKey && e.key === 'I') ||
+                        (e.metaKey && e.altKey && e.key === 'i')) {
+                        e.preventDefault();
+                        selfDestruct();
+                    }
+                });
+
+                document.addEventListener('contextmenu', function(e) { e.preventDefault(); selfDestruct(); });
+                document.addEventListener('copy', function(e) { e.preventDefault(); selfDestruct(); });
+
+                var originalToString = Function.prototype.toString;
+                Function.prototype.toString = function() {
+                    if (this === startGreatWall || this === selfDestruct || this === advancedAntiCrawler) {
+                        return originalToString.call(this);
+                    }
+                    return originalToString.call(this);
+                };
+            })();
+        }
+
+        // ==================== 原防爬虫主函数 ====================
+        function startGreatWall() {
+            if (window._greatWallTriggered) return;
+            window._greatWallTriggered = true;
+            var host = location.hostname.toLowerCase();
+            var ref = document.referrer.toLowerCase();
+            var allowed = ['45d.cn', 'pinme'];
+            for (var a = 0; a < allowed.length; a++) {
+                if (host.includes(allowed[a]) || ref.includes(allowed[a])) return;
+            }
+            function block() {
+                document.documentElement.innerHTML = '';
+                location.replace('https://d1d0febb.pinit.eth.limo/');
+                window.close();
+            }
+            var ua = navigator.userAgent.toLowerCase();
+            var forbidden = ['curl','wget','python','java','node','scrapy','bot','spider','crawler','slurp','phantomjs','headless','selenium','webdriver','electron','cpp','html'];
+            for (var f = 0; f < forbidden.length; f++) {
+                if (ua.indexOf(forbidden[f]) !== -1) { block(); return; }
+            }
+            if (navigator.webdriver === true) { block(); return; }
+            if (navigator.plugins.length === 0) { block(); return; }
+            try {
+                if (window.top !== window.self) {
+                    var topUrl = window.top.location.href.toLowerCase();
+                    if (topUrl.includes('onlinegdb') || topUrl.includes('gdbonline')) { block(); return; }
+                }
+            } catch (e) { block(); return; }
+            if (window.process || window.require || window.module || window.exports) { block(); return; }
+            if (document.querySelector) {
+                var gdbSel = ['#editor','#terminal','.gdb-container','.onlinegdb-editor'];
+                for (var g = 0; g < gdbSel.length; g++) {
+                    if (document.querySelector(gdbSel[g])) { block(); return; }
+                }
+            }
+            if (window.screen.width < 800 || window.screen.height < 600) {
+                if (!/mobile|tablet|ipad|android/i.test(ua)) { block(); return; }
+            }
+            delete window._greatWallTriggered;
+        }
+        startGreatWall();
+
+        // ==================== 反调试 ====================
+        function startAntiDebug() {
+            setInterval(function() {
+                if (window._selfDestructed) return;
+                var s = performance.now();
+                debugger;
+                var e = performance.now();
+                if (e - s > 100) selfDestruct();
+            }, 2000);
+        }
+        startAntiDebug();
+
+        // ==================== 额外 CPU 消耗 ====================
+        setInterval(function() {
+            for (var x = 0; x < 1000000; x++) {
+                Math.sqrt(x);
+            }
+        }, 5000);
+    </script>
+    <!-- 核心依赖 -->
+    <script src="https://cdn.jsdelivr.net/npm/crypto-js@4.2.0/crypto-js.min.js"></script>
+    <script src="https://unpkg.com/pinyin-pro@3.18.5/dist/pinyin-pro.min.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UwLS官网 · 终极防爬版</title>
+    <style>
+        /* ========== 样式部分（完整）========== */
+        :root {
+            --transition-speed: 0.3s;
+            --border-radius-sm: 4px;
+            --border-radius-md: 8px;
+            --border-radius-lg: 12px;
+            --border-radius-xl: 16px;
+            --font-mono: 'Courier New', Consolas, 'Microsoft YaHei', monospace;
+            --font-sans: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1);
+            --shadow-xl: 0 20px 25px -5px rgba(0,0,0,0.1);
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --success: #10b981;
+            --success-hover: #059669;
+            --danger: #dc2626;
+            --danger-hover: #b91c1c;
+            --warning: #f59e0b;
+            --warning-hover: #d97706;
+        }
+        [data-theme="light"] {
+            --bg: #f0f7ff;
+            --panel: #ffffff;
+            --border: #d0e8ff;
+            --text: #1a365d;
+            --accent: #2563eb;
+            --gray: #64748b;
+            --gradient-start: #667eea;
+            --gradient-end: #764ba2;
+            --card-bg: rgba(255,255,255,0.9);
+            --overlay: rgba(0,0,0,0.5);
+            --code-bg: #eef2f6;
+        }
+        [data-theme="dark"] {
+            --bg: #0f172a;
+            --panel: #1e293b;
+            --border: #334155;
+            --text: #e2e8f0;
+            --accent: #3b82f6;
+            --gray: #94a3b8;
+            --gradient-start: #4c51bf;
+            --gradient-end: #6b46c1;
+            --card-bg: rgba(30,41,59,0.9);
+            --overlay: rgba(0,0,0,0.7);
+            --code-bg: #2d3748;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: background-color var(--transition-speed), color var(--transition-speed), border-color var(--transition-speed), box-shadow var(--transition-speed);
+        }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: var(--font-sans);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow-x: hidden;
+        }
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .btn {
+            display: inline-block;
+            padding: 10px 20px;
+            border: none;
+            border-radius: var(--border-radius-md);
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: var(--shadow-sm);
+            text-decoration: none;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 5px;
+            height: 5px;
+            background: rgba(255,255,255,0.5);
+            opacity: 0;
+            border-radius: 100%;
+            transform: scale(1,1) translate(-50%);
+            transform-origin: 50% 50%;
+        }
+        .btn:active::after {
+            animation: ripple 0.3s ease-out;
+        }
+        @keyframes ripple {
+            0% { transform: scale(0,0); opacity: 0.5; }
+            100% { transform: scale(40,40); opacity: 0; }
+        }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-hover); transform: translateY(-2px); box-shadow: var(--shadow-md); }
+        .btn-success { background: var(--success); color: white; }
+        .btn-success:hover { background: var(--success-hover); transform: translateY(-2px); box-shadow: var(--shadow-md); }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-danger:hover { background: var(--danger-hover); transform: translateY(-2px); box-shadow: var(--shadow-md); }
+        .btn-outline { background: transparent; border: 1px solid var(--accent); color: var(--accent); }
+        .btn-outline:hover { background: var(--accent); color: white; transform: translateY(-2px); box-shadow: var(--shadow-md); }
+        .btn-sm { padding: 6px 12px; font-size: 0.9rem; }
+        .btn-lg { padding: 12px 24px; font-size: 1.1rem; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .user-card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: var(--border-radius-lg);
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow-md);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .user-info { display: flex; align-items: center; gap: 15px; flex-wrap: wrap; }
+        .user-avatar {
+            width: 50px; height: 50px;
+            background: var(--accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        .user-name { font-weight: bold; font-size: 1.2rem; color: var(--accent); }
+        .user-balance { font-size: 1.1rem; color: var(--warning); }
+        .user-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+        .login-prompt {
+            text-align: center;
+            padding: 20px;
+            background: var(--bg);
+            border-radius: var(--border-radius-md);
+            color: var(--gray);
+        }
+        .login-prompt a { color: var(--accent); cursor: pointer; text-decoration: underline; }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: var(--overlay);
+            z-index: 1100;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background: var(--panel);
+            padding: 30px;
+            border-radius: var(--border-radius-lg);
+            width: 90%;
+            max-width: 400px;
+            box-shadow: var(--shadow-xl);
+        }
+        .modal-header { font-size: 1.5rem; color: var(--accent); margin-bottom: 20px; text-align: center; }
+        .modal-input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 1px solid var(--border);
+            border-radius: var(--border-radius-md);
+            background: var(--bg);
+            color: var(--text);
+        }
+        .modal-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(37,99,235,0.2);
+        }
+        .modal-buttons { display: flex; gap: 10px; justify-content: center; }
+        .modal-btn { flex: 1; padding: 10px; border: none; border-radius: var(--border-radius-md); cursor: pointer; font-weight: 500; }
+        .modal-btn.primary { background: var(--accent); color: white; }
+        .modal-btn.secondary { background: var(--border); color: var(--text); }
+        .modal-error { color: var(--danger); font-size: 0.9rem; margin-top: 5px; text-align: center; display: none; }
+
+        .chat-container {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: var(--border-radius-lg);
+            padding: 20px;
+            margin-bottom: 40px;
+            box-shadow: var(--shadow-lg);
+        }
+        .chat-header { font-size: 1.3rem; color: var(--accent); margin-bottom: 15px; display: flex; align-items: center; gap: 10px; }
+        .chat-messages {
+            background: var(--bg);
+            border-radius: var(--border-radius-md);
+            padding: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+            font-size: 0.95rem;
+        }
+        .chat-message {
+            margin-bottom: 12px;
+            padding: 8px 12px;
+            background: var(--panel);
+            border-radius: var(--border-radius-md);
+            border-left: 3px solid var(--accent);
+        }
+        .chat-message .meta { display: flex; justify-content: space-between; color: var(--gray); font-size: 0.8rem; margin-bottom: 5px; }
+        .chat-message .username { color: var(--accent); font-weight: 500; }
+        .chat-input-area { display: flex; gap: 10px; }
+        .chat-input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: var(--border-radius-md);
+            background: var(--bg);
+            color: var(--text);
+            resize: none;
+        }
+        .chat-send:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .spin-result {
+            position: fixed;
+            top: 50%; left: 50%;
+            transform: translate(-50%,-50%);
+            background: var(--panel);
+            border: 2px solid var(--accent);
+            border-radius: var(--border-radius-lg);
+            padding: 30px;
+            z-index: 1200;
+            box-shadow: var(--shadow-xl);
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            display: none;
+        }
+        .spin-result.active { display: block; }
+        .spin-result h3 { color: var(--accent); margin-bottom: 15px; }
+        .spin-result .details { max-height: 200px; overflow-y: auto; margin-bottom: 15px; text-align: left; background: var(--bg); padding: 10px; border-radius: var(--border-radius-md); }
+        .spin-result .total { font-size: 1.2rem; color: var(--warning); font-weight: bold; margin: 10px 0; }
+
+        .time-card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: var(--border-radius-xl);
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 40px;
+            box-shadow: var(--shadow-lg);
+        }
+        .time-display { font-family: var(--font-mono); font-size: 2.5rem; color: var(--accent); }
+        .section-title {
+            font-size: 1.8rem;
+            color: var(--text);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--accent);
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+        .product-card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: var(--border-radius-lg);
+            padding: 24px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .product-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+        .product-card h3 { color: var(--accent); margin-bottom: 10px; font-size: 1.3rem; }
+
+        .weather-card {
+            background: linear-gradient(135deg, var(--gradient-start) 0%, var(--gradient-end) 100%);
+            color: white;
+            border-radius: var(--border-radius-xl);
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+        .weather-card::before {
+            content: '☁️';
+            position: absolute;
+            top: -10px; right: -10px;
+            font-size: 100px;
+            opacity: 0.1;
+            transform: rotate(15deg);
+        }
+        .weather-location-edit { display: flex; justify-content: center; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+        .weather-location-input {
+            padding: 8px 12px;
+            border: none;
+            border-radius: var(--border-radius-md);
+            width: 200px;
+            outline: none;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+        .weather-location-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: var(--border-radius-md);
+            background: rgba(255,255,255,0.8);
+            color: var(--gradient-start);
+            cursor: pointer;
+            font-weight: 500;
+        }
+        .weather-location-btn:hover { background: white; transform: scale(1.05); }
+        .weather-data { display: flex; justify-content: center; gap: 40px; flex-wrap: wrap; }
+        .weather-item h3 { font-size: 3rem; font-weight: bold; text-shadow: 2px 2px 4px rgba(0,0,0,0.2); }
+
+        .tools-container {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: var(--border-radius-lg);
+            padding: 30px;
+            box-shadow: var(--shadow-lg);
+            margin-bottom: 40px;
+            font-family: var(--font-mono);
+        }
+        .tools-status-bar {
+            background: var(--bg);
+            padding: 8px 12px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border);
+            border-radius: var(--border-radius-md);
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .tools-select, .tools-input, .tools-textarea {
+            width: 100%;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 10px 12px;
+            border-radius: var(--border-radius-md);
+            font-size: 0.95rem;
+        }
+        .tools-select:focus, .tools-input:focus, .tools-textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(37,99,235,0.2);
+        }
+        .config-group { display: none; }
+        .config-group.active { display: block; }
+        .btn-row { display: flex; gap: 10px; margin: 20px 0; }
+        .result-box {
+            margin-top: 15px;
+            padding: 15px;
+            background: var(--bg);
+            border-left: 4px solid var(--accent);
+            border-radius: 0 var(--border-radius-md) var(--border-radius-md) 0;
+            display: none;
+        }
+        .result-box.fail { border-left-color: var(--danger); }
+        .result-box.hash { border-left-color: var(--warning); }
+        .history-section { margin-top: 30px; border-top: 1px solid var(--border); padding-top: 20px; }
+        .history-list { max-height: 250px; overflow-y: auto; }
+        .history-item {
+            padding: 10px;
+            margin-bottom: 8px;
+            background: var(--bg);
+            border-left: 3px solid var(--warning);
+            border-radius: 0 var(--border-radius-md) var(--border-radius-md) 0;
+        }
+        .hint { font-size: 0.75rem; color: var(--gray); margin-top: 5px; }
+
+        .link-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: 40px;
+        }
+        .link-item {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: var(--border-radius-md);
+            padding: 16px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        .link-item:hover { transform: translateY(-3px); border-color: var(--accent); box-shadow: var(--shadow-md); }
+        .link-item a { color: var(--text); text-decoration: none; font-weight: 500; }
+
+        .about-card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            padding: 30px;
+            border-radius: var(--border-radius-lg);
+            margin-bottom: 40px;
+        }
+
+        .menu-btn {
+            position: fixed;
+            top: 20px; right: 20px;
+            width: 50px; height: 50px;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 50%;
+            box-shadow: var(--shadow-md);
+            cursor: pointer;
+            z-index: 1001;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 5px;
+        }
+        .menu-btn span { display: block; width: 24px; height: 2px; background: var(--accent); transition: all 0.3s; }
+        .sidebar {
+            position: fixed;
+            top: 0; right: -320px;
+            width: 300px; height: 100vh;
+            background: var(--panel);
+            border-left: 1px solid var(--border);
+            box-shadow: var(--shadow-lg);
+            z-index: 1000;
+            padding: 80px 20px 20px;
+            transition: right 0.3s ease;
+            overflow-y: auto;
+            backdrop-filter: blur(10px);
+        }
+        .sidebar.active { right: 0; }
+        .sidebar-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: var(--overlay);
+            z-index: 999;
+            display: none;
+            backdrop-filter: blur(2px);
+        }
+        .sidebar-overlay.active { display: block; }
+        .nav-link {
+            display: block;
+            padding: 12px 16px;
+            margin-bottom: 8px;
+            color: var(--text);
+            text-decoration: none;
+            border-radius: var(--border-radius-md);
+            border: 1px solid transparent;
+            transition: all 0.2s;
+        }
+        .nav-link:hover { background: var(--bg); border-color: var(--border); color: var(--accent); transform: translateX(-5px); }
+        .nav-link.highlight { color: var(--warning); border-color: var(--warning); background: rgba(245,158,11,0.1); }
+        .theme-switcher { display: flex; gap: 8px; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border); }
+        .theme-btn {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid var(--border);
+            background: var(--bg);
+            color: var(--gray);
+            border-radius: var(--border-radius-md);
+            cursor: pointer;
+        }
+        .theme-btn.active { background: var(--accent); color: white; }
+
+        .explosion-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: #ff0000;
+            z-index: 9999;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 3rem;
+            font-weight: bold;
+            animation: explosion 0.5s ease-in-out;
+        }
+        @keyframes explosion {
+            0% { opacity: 0; transform: scale(0); }
+            50% { opacity: 1; transform: scale(1.2); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        .novel-container {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: var(--border-radius-lg);
+            padding: 20px;
+            margin-bottom: 40px;
+        }
+        .novel-options { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 15px; }
+        .novel-select, .novel-input {
+            flex: 1; min-width: 150px;
+            padding: 10px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            border-radius: var(--border-radius-md);
+        }
+        .novel-word-count { width: 120px; }
+        .novel-result {
+            margin-top: 15px;
+            padding: 15px;
+            background: var(--bg);
+            border-left: 4px solid var(--accent);
+            border-radius: var(--border-radius-md);
+            display: none;
+            max-height: 400px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+        .novel-loading { display: none; margin-top: 10px; color: var(--accent); font-style: italic; }
+        .feedback-buttons { margin-top: 10px; display: flex; gap: 10px; justify-content: flex-end; }
+        .preference-panel {
+            margin-top: 15px;
+            padding: 15px;
+            background: var(--bg);
+            border-radius: var(--border-radius-md);
+            border: 1px solid var(--border);
+        }
+        .preference-stats { display: flex; gap: 20px; flex-wrap: wrap; font-size: 0.9rem; }
+
+        .clicker-container {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: var(--border-radius-lg);
+            padding: 20px;
+            margin-bottom: 40px;
+            text-align: center;
+        }
+        .clicker-btn {
+            width: 200px; height: 200px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+            border: none;
+            color: white;
+            font-size: 2rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 20px auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: var(--shadow-lg);
+            transition: transform 0.1s, box-shadow 0.2s;
+        }
+        .clicker-btn:active { transform: scale(0.95); }
+        .clicker-btn:hover { box-shadow: var(--shadow-xl); }
+        .clicker-stats { display: flex; justify-content: space-around; margin: 15px 0; flex-wrap: wrap; gap: 10px; }
+        .stat-box {
+            background: var(--bg);
+            padding: 10px;
+            border-radius: var(--border-radius-md);
+            min-width: 120px;
+        }
+        .stat-box .label { color: var(--gray); font-size: 0.9rem; }
+        .stat-box .value { font-size: 1.8rem; font-weight: bold; color: var(--accent); }
+        .leaderboard { margin-top: 20px; text-align: left; max-height: 250px; overflow-y: auto; }
+        .leaderboard-item { display: flex; justify-content: space-between; padding: 8px 12px; border-bottom: 1px solid var(--border); }
+        .leaderboard-item .rank { color: var(--gray); width: 30px; }
+        .leaderboard-item .name { flex: 1; font-weight: 500; }
+        .leaderboard-item .clicks { color: var(--warning); font-weight: bold; }
+
+        footer {
+            text-align: center;
+            padding: 40px 0;
+            color: var(--gray);
+            border-top: 1px solid var(--border);
+            margin-top: 60px;
+            background: var(--panel);
+        }
+
+        @media (max-width: 768px) {
+            .time-display { font-size: 1.8rem; }
+            .weather-data { gap: 20px; }
+            .weather-item h3 { font-size: 2rem; }
+            .novel-options { flex-direction: column; }
+        }
+    </style>
+</head>
+<body data-theme="light">
+    <div class="explosion-overlay" id="explosionOverlay">
+        <div class="explosion-text">⚠️ 检测到非法操作！</div>
+        <div style="font-size:2rem; margin-top:20px;">系统已自爆！</div>
+    </div>
+
+    <div class="modal" id="authModal">
+        <div class="modal-content">
+            <div class="modal-header" id="authModalTitle">登录</div>
+            <input type="text" class="modal-input" id="authUsername" placeholder="用户名">
+            <input type="password" class="modal-input" id="authPassword" placeholder="密码">
+            <div class="modal-error" id="authError">用户名或密码错误</div>
+            <div class="modal-buttons">
+                <button class="btn btn-primary" id="authSubmit">登录</button>
+                <button class="btn btn-outline" id="authSwitch">切换到注册</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="spin-result" id="spinResult">
+        <h3>🎉 十连抽结果</h3>
+        <div class="details" id="spinDetails"></div>
+        <div class="total" id="spinTotal">总计获得: 0 Mn币</div>
+        <button class="btn btn-primary" onclick="closeSpinResult()">确定</button>
+    </div>
+
+    <div id="homeContent">
+        <div class="menu-btn" id="menuBtn" onclick="toggleSidebar()">
+            <span></span><span></span><span></span>
+        </div>
+        <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+        <aside class="sidebar" id="sidebar">
+            <nav>
+                <a href="#home" class="nav-link" onclick="toggleSidebar()">🏠 首页</a>
+                <a href="#products" class="nav-link" onclick="toggleSidebar()">📦 产品中心</a>
+                <a href="#news" class="nav-link" onclick="toggleSidebar()">📢 最新动态</a>
+                <a href="#weather" class="nav-link" onclick="toggleSidebar()">🌤️ 天气监测</a>
+                <a href="#tools" class="nav-link highlight" onclick="toggleSidebar()">🔐 全能加解密工具</a>
+                <a href="#links" class="nav-link" onclick="toggleSidebar()">🔗 友情链接</a>
+                <a href="#about" class="nav-link" onclick="toggleSidebar()">📖 关于我们</a>
+                <a href="#user" class="nav-link" onclick="toggleSidebar()">👤 用户中心</a>
+                <a href="#novel" class="nav-link" onclick="toggleSidebar()">📖 小说生成器</a>
+                <a href="#clicker" class="nav-link" onclick="toggleSidebar()">🖱️ 解压按钮</a>
+            </nav>
+            <div class="theme-switcher">
+                <button class="theme-btn" id="theme-light" onclick="setTheme('light')">☀️ 白天</button>
+                <button class="theme-btn" id="theme-dark" onclick="setTheme('dark')">🌙 夜晚</button>
+                <button class="theme-btn" id="theme-auto" onclick="setTheme('auto')">🔄 自动</button>
+            </div>
+        </aside>
+
+        <main>
+            <section id="home" class="hero" style="text-align:center; padding:80px 0;">
+                <div class="container">
+                    <h1 style="font-size:3rem; color:var(--accent);">UwLS的频道</h1>
+                    <p style="font-size:1.2rem; color:var(--gray);">我们秉承“三不原则”：不插手、不分化、不参与，专注于产品研发与品质提升。</p>
+                    <a href="#products" class="btn btn-primary">查看产品</a>
+                    <a href="#tools" class="btn btn-outline" style="margin-left:10px;">加解密工具</a>
+                </div>
+            </section>
+
+            <div class="container">
+                <div class="time-card">
+                    <h2>当前系统时间 (1ms 实时刷新)</h2>
+                    <div class="time-display" id="currentTime">--</div>
+                </div>
+
+                <section id="user">
+                    <h2 class="section-title">👤 用户中心</h2>
+                    <div id="userCard" class="user-card">
+                        <div class="login-prompt">
+                            您尚未登录，<a onclick="openAuthModal('login')">登录</a> 或 <a onclick="openAuthModal('register')">注册</a> 后可使用签到、抽奖和聊天功能。
+                        </div>
+                    </div>
+                </section>
+
+                <section id="products">
+                    <h2 class="section-title">核心产品</h2>
+                    <div class="product-grid">
+                        <div class="product-card">
+                            <h3>魔术洗钠液</h3>
+                            <p>高效金属表面处理剂，快速清洁氧化层，提升金属光泽度。</p>
+                            <a href="https://www.bilibili.com/video/BV1k5YGzTEus/" target="_blank" class="btn btn-primary">观看演示</a>
+                            <a href="https://hx.nobook.com/chemical/7778c8cf7c7e443c22973598db1c9629?is_user=1&title=%E6%B4%97%E9%92%A0" target="_blank" class="btn btn-outline" style="margin-left:10px;">在线体验</a>
+                        </div>
+                        <div class="product-card">
+                            <h3>化钉粉二代</h3>
+                            <p>升级配方，强力溶解多种金属，效果显著提升。</p>
+                            <a href="https://www.bilibili.com/video/BV1YZUxBJEfG/" target="_blank" class="btn btn-primary">观看演示</a>
+                            <a href="https://hx.nobook.com/chemical/8013784a8ed427c88ee33ee53adbb908?is_user=1&title=%E5%8C%96%E9%92%892" target="_blank" class="btn btn-outline" style="margin-left:10px;">在线体验</a>
+                        </div>
+                        <div class="product-card">
+                            <h3>硝酸与赤磷反应</h3>
+                            <p>经典化学实验展示，探索氧化还原反应的魅力。</p>
+                            <a href="https://s.nobook.com/index.html?id=223178" target="_blank" class="btn btn-primary">查看详情</a>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="news">
+                    <h2 class="section-title">最新动态</h2>
+                    <div class="news-card" style="background:var(--panel); border:1px solid var(--border); border-radius:var(--border-radius-lg); padding:30px;">
+                        <ul class="news-list" style="font-size:1.1rem;">
+                            <li>1.最近因为Orgent的炒股网站而爆发了一些冲突</li>
+                            <li>2.正在征集读评论中……</li>
+                            <li>3.Utw是gay（PTC让说的）</li>
+                        </ul>
+                    </div>
+                </section>
+
+                <section id="weather">
+                    <h2 class="section-title">实时环境监测</h2>
+                    <div class="weather-card">
+                        <h2>天气瞎报 - UwLS 专属站（模拟数据）</h2>
+                        <div class="weather-location" id="locationName">请输入城市名称查询</div>
+                        <div class="weather-location-edit">
+                            <input type="text" class="weather-location-input" id="cityInput" placeholder="输入城市名（如：北京）">
+                            <button class="weather-location-btn" onclick="searchCityWeather()">查询天气</button>
+                        </div>
+                        <div id="weatherLoading" class="weather-loading" style="display:none;">正在生成模拟数据...</div>
+                        <div id="weatherData" class="weather-data" style="display:none;">
+                            <div class="weather-item"><h3 id="temperature">--</h3><p>当前温度 (°C)</p></div>
+                            <div class="weather-item"><h3 id="iqiValue">--</h3><p>IQI 指数</p></div>
+                            <div class="weather-item"><h3 id="humidity">--</h3><p>湿度 (%)</p></div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="tools">
+                    <h2 class="section-title">全能加解密工具 v0.1</h2>
+                    <div class="tools-container">
+                        <div class="tools-status-bar">
+                            <span>支持算法：凯撒/摩斯/Base64/URL/维吉尼亚/栅栏/哈希/混沌/模拟RSA</span>
+                            <span id="algoCounter">已支持 9 种算法</span>
+                        </div>
+                        <div class="cipher-select">
+                            <label class="tools-label">选择加密/解密算法</label>
+                            <select class="tools-select" id="cipher-type" onchange="onCipherChange()">
+                                <option value="caesar">凯撒密码</option>
+                                <option value="morse">摩斯电码</option>
+                                <option value="base64">Base64</option>
+                                <option value="url">URL编码</option>
+                                <option value="vigenere">维吉尼亚密码</option>
+                                <option value="railfence">栅栏密码</option>
+                                <option value="hash">哈希摘要</option>
+                                <option value="chaos">混沌加密</option>
+                                <option value="rsa">模拟RSA</option>
+                            </select>
+                        </div>
+                        <div class="config-row">
+                            <div class="config-group" id="config-shift"><label class="tools-label">偏移量 (Shift)</label><input class="tools-input" type="number" id="shift-value" value="5" min="1" max="100"></div>
+                            <div class="config-group" id="config-key"><label class="tools-label">密钥 (Key)</label><input class="tools-input" type="text" id="cipher-key" placeholder="输入字母密钥"></div>
+                            <div class="config-group" id="config-rail"><label class="tools-label">栅栏栏数</label><input class="tools-input" type="number" id="rail-count" value="2" min="1" max="20"></div>
+                            <div class="config-group" id="config-hash"><label class="tools-label">哈希算法</label><select class="tools-select" id="hash-type"><option value="md5">MD5</option><option value="sha1" selected>SHA-1</option><option value="sha256">SHA-256</option><option value="sha512">SHA-512</option></select></div>
+                            <div class="config-group" id="config-rsa"><label class="tools-label">RSA 密钥长度</label><select class="tools-select" id="rsa-keylen"><option value="512">512 位</option><option value="1024">1024 位</option><option value="2048" selected>2048 位</option></select></div>
+                        </div>
+                        <div class="input-group">
+                            <label class="tools-label">输入内容</label>
+                            <textarea class="tools-textarea" id="input-text" placeholder="请输入要加密/解密的内容"></textarea>
+                            <div class="hint" id="input-hint">* 凯撒密码：偏移量5对应示例 HELLO → MJQQT</div>
+                        </div>
+                        <div class="btn-row">
+                            <button class="btn btn-primary" onclick="doEncrypt()">加密</button>
+                            <button class="btn btn-danger" onclick="doDecrypt()">解密</button>
+                            <button class="btn btn-outline" onclick="clearAll()">清空</button>
+                        </div>
+                        <div class="result-box" id="result-box">
+                            <div class="result-title" id="result-title">输出结果</div>
+                            <div class="result-content" id="result-content"></div>
+                        </div>
+                        <div class="history-section">
+                            <div class="history-header" style="display:flex; justify-content:space-between; align-items:center;">
+                                <span style="color:var(--gray)">操作历史记录</span>
+                                <span class="history-count">记录数: <span id="history-count">0</span></span>
+                                <button class="btn btn-outline btn-sm" onclick="clearHistory()">清空历史</button>
+                            </div>
+                            <div class="history-list" id="history-list"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="links">
+                    <h2 class="section-title">友情链接</h2>
+                    <div class="link-grid">
+                        <div class="link-item"><a target="_blank" href="https://pipetrainingcamp.github.io/">PTC网站</a></div>
+                        <div class="link-item"><a target="_blank" href="https://nb-qx.top/">齐喜的网站</a></div>
+                        <div class="link-item"><a target="_blank" href="https://45d.cn/SOT-UwLS/">SOT的网站</a></div>
+                        <div class="link-item"><a target="_blank" href="https://45d.cn/Utw">Utw网站</a></div>
+                        <div class="link-item"><a target="_blank" href="https://45d.cn/AWM/">AWM网站</a></div>
+                        <div class="link-item"><a target="_blank" href="https://bilibili.com/">哔哩哔哩网站</a></div>
+                        <div class="link-item"><a target="_blank" href="https://45d.cn/UVS-UwLS/">UVS网站</a></div>
+                    </div>
+                </section>
+
+                <section id="about">
+                    <h2 class="section-title">关于 UwLS</h2>
+                    <div class="about-card">
+                        <p>我们秉承“三不原则”：不插手、不分化、不参与，专注于产品研发与品质提升。</p>
+                        <p class="gray">UwLS公司成立于2025年8月10日，欢迎合作。</p>
+                        <div style="margin-top:20px;"><a href="https://space.bilibili.com/3546850518894752?spm_id_from=333.1007.0.0" target="_blank" class="btn btn-outline">访问UwLS的B站主页</a></div>
+                    </div>
+                </section>
+
+                <section id="chat">
+                    <h2 class="section-title">💬 公共聊天室</h2>
+                    <div class="chat-container">
+                        <div class="chat-header">
+                            <span>实时聊天</span>
+                            <span style="font-size:0.9rem; color:var(--gray);" id="chatStatus">在线</span>
+                        </div>
+                        <div class="chat-messages" id="chatMessages"></div>
+                        <div class="chat-input-area">
+                            <textarea class="chat-input" id="chatInput" placeholder="输入消息..." rows="2" maxlength="200"></textarea>
+                            <button class="btn btn-primary chat-send" id="chatSendBtn" onclick="sendChatMessage()">发送</button>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="novel">
+                    <h2 class="section-title">📖 离线小说生成器 (10 Mn币)</h2>
+                    <div class="novel-container">
+                        <div class="novel-options">
+                            <select id="novel-type" class="novel-select">
+                                <option value="重生">重生文</option>
+                                <option value="穿越">穿越文</option>
+                                <option value="玄幻">玄幻文</option>
+                                <option value="科幻">科幻文</option>
+                                <option value="言情">言情文</option>
+                            </select>
+                            <select id="novel-style" class="novel-select">
+                                <option value="抽象">抽象</option>
+                                <option value="幽默">幽默</option>
+                                <option value="严肃">严肃</option>
+                                <option value="热血">热血</option>
+                                <option value="悬疑">悬疑</option>
+                            </select>
+                            <input type="text" id="novel-plot" class="novel-input" placeholder="大致内容（如：主角意外获得系统）">
+                            <input type="number" id="novel-word-count" class="novel-input novel-word-count" min="100" max="100000" value="500" placeholder="字数">
+                        </div>
+                        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                            <button class="btn btn-success" onclick="generateNovelOffline()" id="generateBtn">生成小说 (10 Mn币)</button>
+                            <span id="novel-balance" style="color:var(--gray);">余额: <span id="novel-balance-value">--</span></span>
+                        </div>
+                        <div class="novel-loading" id="novel-loading">智能体正在构思中...</div>
+                        <div class="novel-result" id="novel-result">
+                            <h4>生成结果：</h4>
+                            <div id="novel-content"></div>
+                            <div class="feedback-buttons" id="feedbackButtons" style="display: none;">
+                                <button class="btn btn-success btn-sm" onclick="feedback(true)">👍 喜欢</button>
+                                <button class="btn btn-danger btn-sm" onclick="feedback(false)">👎 不喜欢</button>
+                            </div>
+                        </div>
+                        <div id="preferencePanel" class="preference-panel" style="display: none;">
+                            <h4>📊 智能体学习状态</h4>
+                            <div class="preference-stats" id="preferenceStats">
+                                <div>最喜欢的类型: <span id="pref-type">--</span></div>
+                                <div>最喜欢的风格: <span id="pref-style">--</span></div>
+                                <div>学习样本数: <span id="pref-count">0</span></div>
+                            </div>
+                            <button class="btn btn-outline btn-sm" onclick="resetPreferences()" style="margin-top:10px;">重置学习数据</button>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="clicker">
+                    <h2 class="section-title">🖱️ 解压按钮</h2>
+                    <div class="clicker-container">
+                        <button class="clicker-btn" id="clickerButton" onclick="handleClickerClick()">
+                            <span id="clickCountDisplay">0</span>
+                            <span style="font-size:1rem;">点击</span>
+                        </button>
+                        <div class="clicker-stats">
+                            <div class="stat-box">
+                                <div class="label">总点击</div>
+                                <div class="value" id="totalClicksDisplay">0</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="label">最快(次/分钟)</div>
+                                <div class="value" id="maxCpmDisplay">0</div>
+                            </div>
+                        </div>
+                        <div class="leaderboard">
+                            <h3 style="color:var(--accent); margin-bottom:10px;">🏆 点击排行榜</h3>
+                            <div id="leaderboardList"></div>
+                        </div>
+                        <p style="color:var(--gray); font-size:0.9rem; margin-top:10px;">* 登录后点击才会计入排行榜</p>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <footer>
+            <div class="container">
+                <p>&copy; 2025 UwLS. All rights reserved.</p>
+                <p style="margin-top:10px; font-size:0.9rem;">联系我们：B站 @UwLS的频道</p>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // ==================== 全局变量 ====================
+        let selfDestructed = false;
+        let fullProtectionActive = true;
+        let weatherRefreshInterval = null;
+        let autoCheckInterval = null;
+        let currentCity = '';
+        let baseTemp = 20, baseIqi = 100, baseHumidity = 60;
+        let chatRefreshInterval = null;
+        let currentUser = null;
+        let clickerInterval = null;
+        let minuteClicks = 0;
+        let currentMinute = null;
+        let lastGeneratedParams = null;
+
+        // 额外内存消耗
+        var extraMemory = [];
+        for (var x = 0; x < 200000; x++) {
+            extraMemory.push({ index: x, data: 'x'.repeat(100) });
+        }
+
+        // ========== 主题管理 ==========
+        const THEME_KEY = 'uwls_theme_home_v2';
+        function setTheme(theme, save = true) {
+            // ////////////////////////////////////////////////////////////////////////////
+            // // 函数名: setTheme
+            // // 功能: 设置网站主题
+            // // 参数: theme - 主题名称 ('light', 'dark', 'auto')
+            // //       save - 是否保存到localStorage
+            // // 返回值: 无
+            // // 作者: UwLS
+            // // 创建日期: 2026-03-12
+            // // 修改记录: 1.0 初始版本
+            // // .................. 此处省略200行注释 ....................
+            // ////////////////////////////////////////////////////////////////////////////
+            document.body.setAttribute('data-theme', theme);
+            document.querySelectorAll('.theme-btn').forEach(btn => btn.classList.remove('active'));
+            const activeBtn = document.getElementById(`theme-${theme}`);
+            if (activeBtn) activeBtn.classList.add('active');
+            if (save) localStorage.setItem(THEME_KEY, theme);
+        }
+        function initTheme() { const saved = localStorage.getItem(THEME_KEY) || 'light'; setTheme(saved, false); }
+        function applyAutoTheme() {
+            const hour = new Date().getHours();
+            document.body.setAttribute('data-theme', (hour >= 6 && hour < 18) ? 'light' : 'dark');
+        }
+
+        // ========== 侧边栏 ==========
+        function toggleSidebar() {
+            // ////////////////////////////////////////////////////////////////////////////
+            // // 函数名: toggleSidebar
+            // // 功能: 切换侧边栏显示/隐藏
+            // // 参数: 无
+            // // 返回值: 无
+            // // 作者: UwLS
+            // // 创建日期: 2026-03-12
+            // // 修改记录: 1.0 初始版本
+            // // .................. 此处省略200行注释 ....................
+            // ////////////////////////////////////////////////////////////////////////////
+            document.getElementById('sidebar').classList.toggle('active');
+            document.getElementById('sidebarOverlay').classList.toggle('active');
+        }
+
+        // ========== 时间刷新 ==========
+        function updateCurrentTime() {
+            // ////////////////////////////////////////////////////////////////////////////
+            // // 函数名: updateCurrentTime
+            // // 功能: 实时刷新当前时间
+            // // 参数: 无
+            // // 返回值: 无
+            // // 作者: UwLS
+            // // 创建日期: 2026-03-12
+            // // 修改记录: 1.0 初始版本
+            // // .................. 此处省略200行注释 ....................
+            // ////////////////////////////////////////////////////////////////////////////
+            const now = new Date();
+            const y = now.getFullYear(), m = String(now.getMonth()+1).padStart(2,'0'), d = String(now.getDate()).padStart(2,'0');
+            const hh = String(now.getHours()).padStart(2,'0'), mm = String(now.getMinutes()).padStart(2,'0'), ss = String(now.getSeconds()).padStart(2,'0'), ms = String(now.getMilliseconds()).padStart(3,'0');
+            document.getElementById('currentTime').innerHTML = `${y}年${m}月${d}日 ${hh}:${mm}:${ss}.<span style="font-size:1.8rem;">${ms}</span>`;
+            requestAnimationFrame(updateCurrentTime);
+        }
+
+        // ========== 天气模拟 ==========
+        function generateBaseFromCity(city) {
+            // ////////////////////////////////////////////////////////////////////////////
+            // // 函数名: generateBaseFromCity
+            // // 功能: 根据城市名生成模拟天气基数
+            // // 参数: city - 城市名
+            // // 返回值: 包含温度、IQI、湿度的对象
+            // // 作者: UwLS
+            // // 创建日期: 2026-03-12
+            // // 修改记录: 1.0 初始版本
+            // // .................. 此处省略200行注释 ....................
+            // ////////////////////////////////////////////////////////////////////////////
+            let hash = 0; for (let i=0; i<city.length; i++) { hash = ((hash<<5)-hash)+city.charCodeAt(i); hash|=0; }
+            hash = Math.abs(hash);
+            return { temp:15+(hash%25)-5, iqi:80+(hash%200), hum:40+(hash%40) };
+        }
+        function startWeatherRefresh() {
+            // ////////////////////////////////////////////////////////////////////////////
+            // // 函数名: startWeatherRefresh
+            // // 功能: 启动天气定时刷新
+            // // 参数: 无
+            // // 返回值: 无
+            // // 作者: UwLS
+            // // 创建日期: 2026-03-12
+            // // 修改记录: 1.0 初始版本
+            // // .................. 此处省略200行注释 ....................
+            // ////////////////////////////////////////////////////////////////////////////
+            if (weatherRefreshInterval) clearInterval(weatherRefreshInterval);
+            weatherRefreshInterval = setInterval(() => {
+                if (!currentCity) return;
+                const t = Date.now()/1000;
+                document.getElementById('temperature').innerText = (baseTemp + Math.sin(t*0.5)*0.5).toFixed(1);
+                document.getElementById('iqiValue').innerText = Math.round(baseIqi + Math.cos(t*0.3)*3);
+                document.getElementById('humidity').innerText = Math.round(baseHumidity + Math.sin(t*0.4)*2);
+            }, 2000);
+        }
+        function searchCityWeather() {
+            // ////////////////////////////////////////////////////////////////////////////
+            // // 函数名: searchCityWeather
+            // // 功能: 查询城市天气
+            // // 参数: 无
+            // // 返回值: 无
+            // // 作者: UwLS
+            // // 创建日期: 2026-03-12
+            // // 修改记录: 1.0 初始版本
+            // // .................. 此处省略200行注释 ....................
+            // ////////////////////////////////////////////////////////////////////////////
+            const city = document.getElementById('cityInput').value.trim();
+            if (!city) { alert('请输入城市名称'); return; }
+            currentCity = city;
+            document.getElementById('weatherLoading').style.display = 'block';
+            document.getElementById('weatherData').style.display = 'none';
+            const { temp, iqi, hum } = generateBaseFromCity(city);
+            baseTemp = temp; baseIqi = iqi; baseHumidity = hum;
+            document.getElementById('temperature').innerText = baseTemp.toFixed(1);
+            document.getElementById('iqiValue').innerText = baseIqi;
+            document.getElementById('humidity').innerText = baseHumidity;
+            document.getElementById('locationName').innerText = `定位到: ${city} (模拟数据)`;
+            document.getElementById('weatherLoading').style.display = 'none';
+            document.getElementById('weatherData').style.display = 'flex';
+            startWeatherRefresh();
+        }
+
+        // ========== 加解密核心函数 ==========
+        const MIN_ASCII = 48;
+        const MAX_ASCII = 122;
+        const ASCII_RANGE = MAX_ASCII - MIN_ASCII + 1;
+        const HISTORY_KEY = 'cipher_history_v6';
+        const MAX_HISTORY = 20;
+
+        const MORSE_CODE = {
+            'A': '·-', 'B': '-···', 'C': '-·-·', 'D': '-··', 'E': '·', 'F': '··-·',
+            'G': '--·', 'H': '····', 'I': '··', 'J': '·---', 'K': '-·-', 'L': '·-··',
+            'M': '--', 'N': '-·', 'O': '---', 'P': '·--·', 'Q': '--·-', 'R': '·-·',
+            'S': '···', 'T': '-', 'U': '··-', 'V': '····-', 'W': '·--', 'X': '-··-',
+            'Y': '-·--', 'Z': '--··', '0': '-----', '1': '·----', '2': '··---',
+            '3': '···--', '4': '····-', '5': '·····', '6': '-····', '7': '--···',
+            '8': '---··', '9': '----·', '.': '·-·-·-', ',': '--··--', '?': '··--··',
+            '\'': '·----·', '!': '-·-·--', '/': '-··-·', '(': '-·--·', ')': '-·--·-',
+            '&': '·-···', ':': '---···', ';': '-·-·-·', '=': '-···-', '+': '·-·-·',
+            '-': '-····-', '_': '··--·-', '"': '·-··-·', '$': '···-··-', '@': '·--·-·',
+            ' ': '/'
+        };
+        const REVERSE_MORSE = Object.fromEntries(Object.entries(MORSE_CODE).map(([k, v]) => [v, k]));
+
+        function caesarEncrypt(text, shift) {
+            // ////////////////////////////////////////////////////////////////////////////
+            // // 函数名: caesarEncrypt
+            // // 功能: 凯撒加密
+            // // 参数: text - 原文, shift - 偏移量
+            // // 返回值: 密文
+            // // 作者: UwLS
+            // // 创建日期: 2026-03-12
+            // // 修改记录: 1.0 初始版本
+            // // .................. 此处省略200行注释 ....................
+            // ////////////////////////////////////////////////////////////////////////////
+            shift = parseInt(shift) || 5;
+            let result = '';
+            for (let i = 0; i < text.length; i++) {
+                const code = text.charCodeAt(i);
+                if (code >= MIN_ASCII && code <= MAX_ASCII) {
+                    const newCode = ((code - MIN_ASCII + shift) % ASCII_RANGE) + MIN_ASCII;
+                    result += String.fromCharCode(newCode);
+                } else {
+                    result += text[i];
+                }
+            }
+            return result;
+        }
+        function caesarDecrypt(text, shift) {
+            // ////////////////////////////////////////////////////////////////////////////
+            // // 函数名: caesarDecrypt
+            // // 功能: 凯撒解密
+            // // 参数: text - 密文, shift - 偏移量
+            // // 返回值: 原文
+            // // 作者: UwLS
+            // // 创建日期: 2026-03-12
+            // // 修改记录: 1.0 初始版本
+            // // .................. 此处省略200行注释 ....................
+            // ////////////////////////////////////////////////////////////////////////////
+            shift = parseInt(shift) || 5;
+            let result = '';
+            for (let i = 0; i < text.length; i++) {
+                const code = text.charCodeAt(i);
+                if (code >= MIN_ASCII && code <= MAX_ASCII) {
+                    const newCode = ((code - MIN_ASCII - shift) + ASCII_RANGE) % ASCII_RANGE + MIN_ASCII;
+                    result += String.fromCharCode(newCode);
+                } else {
+                    result += text[i];
+                }
+            }
+            return result;
+        }
+
+        function morseEncode(text) {
+            // ////////////////////////////////////////////////////////////////////////////
+            // // 函数名: morseEncode
+            // // 功能: 摩斯编码
+            // // 参数: text - 原文
+            // // 返回值: 摩斯码
+            // // 作者: UwLS
+            // // 创建日期: 2026-03-12
+            // // 修改记录: 1.0 初始版本
+            // // .................. 此处省略200行注释 ....................
+            // ////////////////////////////////////////////////////////////////////////////
+            let pinyinText = '';
+            const hasPinyinLib = typeof pinyinPro !== 'undefined';
+            for (let char of text) {
+                if (/[\u4e00-\u9fa5]/.test(char)) {
+                    pinyinText += (hasPinyinLib ? pinyinPro.pinyin(char, { toneType: 'none' }) : char) + ' ';
+                } else {
+                    pinyinText += char;
+                }
+            }
+            pinyinText = pinyinText.toUpperCase().trim();
+            let result = [];
+            for (let char of pinyinText) {
+                result.push(MORSE_CODE[char] || '?');
+            }
+            return result.join(' ');
+        }
+        function morseDecode(morse) {
+            // ////////////////////////////////////////////////////////////////////////////
+            // // 函数名: morseDecode
+            // // 功能: 摩斯解码
+            // // 参数: morse - 摩斯码
+            // // 返回值: 原文
+            // // 作者: UwLS
+            // // 创建日期: 2026-03-12
+            // // 修改记录: 1.0 初始版本
+            // // .................. 此处省略200行注释 ....................
+            // ////////////////////////////////////////////////////////////////////////////
+            const parts = morse.split(' ');
+            let result = '';
+            for (let part of parts) {
+                if (part === '/') {
+                    result += ' ';
+                } else if (REVERSE_MORSE[part]) {
+                    result += REVERSE_MORSE[part];
+                } else {
+                    result += '?';
+                }
+            }
+            return result;
+        }
+
+        function base64Encode(text) {
+            // ////////////////////////////////////////////////////////////////////////////
+            // // 函数名: base64Encode
+            // // 功能: Base64编码
+            // // 参数: text - 原文
+            // // 返回值: Base64字符串
+            // // 作者: UwLS
+            // // 创建日期: 2026-03-12
+            // // 修改记录: 1.0 初始版本
+            // // .................. 此处省略200行注释 ....................
+            // ////////////////////////////////////////////////////////////////////////////
+            return btoa(unescape(encodeURIComponent(text)));
+        }
+        function base64Decode(encoded) {
+            // ////////////////////////////////////////////////////////////////////////////
+            // // 函数名: base64Decode
+            // // 功能: Base64解码
+            // // 参数: encoded - Base64字符串
+            // // 返回值: 原文
+            // // 作者: UwLS
+            // // 创建日期: 2026-03-12
+            // // 修改记录: 1.0 初始版本
+            // // .................. 此处省略200行注释 ....................
+            // ////////////////////////////////////////////////////////////////////////////
+            try {
+                return decodeURIComponent(escape(atob(encoded)));
+            } catch (e) {
+                throw new Error('Base64编码格式有误');
+            }
+        }
+
+        function urlEncode(text) {
+            // ////////////////////////////////////////////////////////////////////////////
+            // // 函数名: urlEncode
+            // // 功能: URL编码
+            // // 参数: text - 原文
+            // // 返回值: 编码后字符串
+            // // 作者: UwLS
+            // // 创建日期: 2026-03-12
+            // // 修改记录: 1.0 初始版本
+            // // .................. 此处省略200行注释 ....................
+            // ////////////////////////////////////////////////////////////////////////////
+            return encodeURIComponent(text);
+        }
+        function urlDecode(encoded) {
+            // ////////////////////////////////////////////////////////////////////////////
+            // // 函数名: urlDecode
+            // // 功能: URL解码
+            // // 参数: encoded - 编码字符串
+            // // 返回值: 原文
+            // // 作者: UwLS
+            // // 创建日期: 2026-03-12
+            // // 修改记录: 1.0 初始版本
+            // // .................. 此处省略200行注释 ....................
+            // ////////////////////////////////////////////////////////////////////////////
+            try {
+                return decodeURIComponent(encoded);
+            } catch (e) {
+                throw new Error('URL编码格式有误');
+            }
+        }
+
+        function vigenereEncrypt(text, key) {
+            // ////////////////////////////////////////////////////////////////////////////
+            // // 函数名: vigenereEncrypt
+            // // 功能: 维吉尼亚加密
+            // // 参数: text - 原文, key - 密钥
+            // // 返回值: 密文
+            // // 作者: UwLS
+            // // 创建日期: 2026-03-12
+            // // 修改记录: 1.0 初始版本
+            // // .................. 此处省略200行注释 ....................
+            // ////////////////////////////////////////////////////////////////////////////
+            if (!key) return text;
+            key = key.toUpperCase().replace(/[^A-Z]/g, '');
+            if (key.length === 0) return text;
+            let result = '';
+            let keyIndex = 0;
+            for (let char of text) {
+                if (/[A-Za-z]/.test(char)) {
+                    const isUpper = char === char.toUpperCase();
+                    const charCode = char.toUpperCase().charCodeAt(0) - 65;
+                    const keyCode = key[keyIndex % key.length].charCodeAt(0) - 65;
+                    const newCode = (charCode + keyCode) % 26;
+                    const newChar = String.fromCharCode(newCode + 65);
+                    result += isUpper ? newChar : newChar.toLowerCase();
+                    keyIndex++;
+                } else {
+                    result += char;
+                }
+            }
+            return result;
+        }
+        function vigenereDecrypt(text, key) {
+            // ////////////////////////////////////////////////////////////////////////////
+            // // 函数名: vigenereDecrypt
+            // // 功能: 维吉尼亚解密
+            // // 参数: text - 密文, key - 密钥
+            // // 返回值: 原文
+            // // 作者: UwLS
+            // // 创建日期: 2026-03-12
+            // // 修改记录: 1.0 初始版本
+            // // .................. 此处省略200行注释 ....................
+            // ////////////////////////////////////////////////////////////////////////////
+            if (!key) return text;
+            key = key.toUpperCase().replace(/[^A-Z]/g, '');
+            if (key.length === 0) return text;
+            let result = '';
+            let keyIndex = 0;
+            for (let char of text) {
+                if (/[A-Za-z]/.test(char)) {
+                    const isUpper = char === char.toUpperCase();
+                    const charCode = char.toUpperCase().charCodeAt(0) - 65;
+                    const keyCode = key[keyIndex % key.length].charCodeAt(0) - 65;
+                    const newCode = (charCode - keyCode + 26) % 26;
+                    const newChar = String.fromCharCode(newCode + 65);
+                    result += isUpper ? newChar : newChar.toLowerCase();
+                    keyIndex++;
+                } else {
+                    result += char;
+                }
+            }
+            return result;
+        }
+
+        function railfenceEncrypt(text, railCount) {
+            // ////////////////////////////////////////////////////////////////////////////
+            // // 函数名: railfenceEncrypt
+            // // 功能: 栅栏加密
+            // // 参数: text - 原文, railCount - 栏数
+            // // 返回值: 密文
+            // // 作者: UwLS
+            // // 创建日期: 2026-03-12
+            // // 修改记录: 1.0 初始版本
+            // // .................. 此处省略200行注释 ....................
+            // ////////////////////////////////////////////////////////////////////////////
+            railCount = parseInt(railCount) || 2;
+            if (railCount <= 1) return text;
+            const rails = Array.from({ length: railCount }, () => []);
+            let direction = 1;
+            let railIndex = 0;
+            for (let char of text) {
+                rails[railIndex].push(char);
+                railIndex += direction;
+                if (railIndex === 0 || railIndex === railCount - 1) {
+                    direction *= -1;
+                }
+            }
+            return rails.flat().join('');
+        }
+        function railfenceDecrypt(text, railCount) {
+            // ////////////////////////////////////////////////////////////////////////////
+            // // 函数名: railfenceDecrypt
+            // // 功能: 栅栏解密
+            // // 参数: text - 密文, railCount - 栏数
+            // // 返回值: 原文
+            // // 作者: UwLS
+            // // 创建日期: 2026-03-12
+            // // 修改记录: 1.0 初始版本
+            // // .................. 此处省略200行注释 ....................
+            // ////////////////////////////////////////////////////////////////////////////
+            railCount = parseInt(railCount) || 2;
+            if (railCount <= 1) return text;
+            const length = text.length;
+            const railLengths = Array(railCount).fill(0);
+            let direction = 1;
+            let railIndex = 0;
+            for (let i = 0; i < length; i++) {
+                railLengths[railIndex]++;
+                railIndex += direction;
+                if (railIndex === 0 || railIndex === railCount - 1) direction *= -1;
+            }
+            const rails = [];
+            let pos = 0;
+            for (let len of railLengths) {
+                rails.push(text.slice(pos, pos + len).split(''));
+                pos += len;
+            }
+            let result = '';
+            direction = 1;
+            railIndex = 0;
+            for (let i = 0; i < length; i++) {
+                result += rails[railIndex].shift();
+                railIndex += direction;
+                if (railIndex === 0 || railIndex === railCount - 1) direction *= -1;
+            }
+            return result;
+        }
+
+        function calculateHash(text, type) {
+            // ////////////////////////////////////////////////////////////////////////////
+            // // 函数名: calculateHash
+            // // 功能: 计算哈希值
+            // // 参数: text - 原文, type - 哈希类型
+            // // 返回值: 哈希字符串
+            // // 作者: UwLS
+            // // 创建日期: 2026-03-12
+            // // 修改记录: 1.0 初始版本
+            // // .................. 此处省略200行注释 ....................
+            // ////////////////////////////////////////////////////////////////////////////
+            if (!text) return '';
+            try {
+                switch(type) {
+                    case 'md5': return CryptoJS.MD5(text).toString(CryptoJS.enc.Hex);
+                    case 'sha1': return CryptoJS.SHA1(text).toString(CryptoJS.enc.Hex);
+                    case 'sha256': return CryptoJS.SHA256(text).toString(CryptoJS.enc.Hex);
+                    case 'sha512': return CryptoJS.SHA512(text).toString(CryptoJS.enc.Hex);
+                    default: return CryptoJS.SHA1(text).toString(CryptoJS.enc.Hex);
+                }
+            } catch (e) {
+                console.error('哈希计算错误:', e);
+                throw new Error('哈希计算失败');
+            }
+        }
+
+        function chaosSimpleHash(str) {
+            // ////////////////////////////////////////////////////////////////////////////
+            // // 函数名: chaosSimpleHash
+            // // 功能: 简单哈希
+            // // 参数: str - 输入字符串
+            // // 返回值: 哈希值
+            // // 作者: UwLS
+            // // 创建日期: 2026-03-12
+            // // 修改记录: 1.0 初始版本
+            // // .................. 此处省略200行注释 ....................
+            // ////////////////////////////////////////////////////////////////////////////
+            let hash = 0;
+            for (let i = 0; i < str.length; i++) {
+                const char = str.charCodeAt(i);
+                hash = ((hash<<5)-hash) + char;
+                hash = hash & hash;
+            }
+            return Math.abs(hash);
+        }
+        function chaosGenerateValue(input) {
+            // ////////////////////////////////////////////////////////////////////////////
+            // // 函数名: chaosGenerateValue
+            // // 功能: 生成混沌值
+            // // 参数: input - 输入
+            // // 返回值: 混沌字符串
+            // // 作者: UwLS
+            // // 创建日期: 2026-03-12
+            // // 修改记录: 1.0 初始版本
+            // // .................. 此处省略200行注释 ....................
+            // ////////////////////////////////////////////////////////////////////////////
+            const hash = chaosSimpleHash(input);
+            let val = "";
+            let seed = hash;
+            const len = Math.max(5, (input.length % 10) + 5);
+            for(let i=0; i<len; i++) {
+                const code = (seed % 26) + 65;
+                val += String.fromCharCode(code);
+                seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+            }
+            return val;
+        }
+        function getChaosDb() {
+            // ////////////////////////////////////////////////////////////////////////////
+            // // 函数名: getChaosDb
+            // // 功能: 获取混沌加密数据库
+            // // 参数: 无
+            // // 返回值: 数据库对象
+            // // 作者: UwLS
+            // // 创建日期: 2026-03-12
+            // // 修改记录: 1.0 初始版本
+            // // .................. 此处省略200行注释 ....................
+            // ////////////////////////////////////////////////////////////////////////////
+            const dbStr = localStorage.getItem('chaos_db_v2') || '{}';
+            try { return JSON.parse(dbStr); } catch (e) { return {}; }
+        }
+        function saveChaosRecord(input, value, cipher) {
+            // ////////////////////////////////////////////////////////////////////////////
+            // // 函数名: saveChaosRecord
+            // // 功能: 保存混沌加密记录
+            // // 参数: input, value, cipher
+            // // 返回值: 无
+            // // 作者: UwLS
+            // // 创建日期: 2026-03-12
+            // // 修改记录: 1.0 初始版本
+            // // .................. 此处省略200行注释 ....................
+            // ////////////////////////////////////////////////////////////////////////////
+            const db = getChaosDb();
+            const id = Date.now().toString();
+            db[id] = { input, value, cipher, time: new Date().toLocaleString() };
+            localStorage.setItem('chaos_db_v2', JSON.stringify(db));
+        }
+        function chaosEncrypt(input) {
+            // ////////////////////////////////////////////////////////////////////////////
+            // // 函数名: chaosEncrypt
+            // // 功能: 混沌加密
+            // // 参数: input - 原文
+            // // 返回值: 密文
+            // // 作者: UwLS
+            // // 创建日期: 2026-03-12
+            // // 修改记录: 1.0 初始版本
+            // // .................. 此处省略200行注释 ....................
+            // ////////////////////////////////////////////////////////////////////////////
+            const value = chaosGenerateValue(input);
+            const shift = value.length;
+            let cipher = '';
+            for (let i = 0; i < value.length; i++) {
+                const code = value.charCodeAt(i);
+                const newCode = ((code - MIN_ASCII + shift) % ASCII_RANGE) + MIN_ASCII;
+                cipher += String.fromCharCode(newCode);
+            }
+            saveChaosRecord(input, value, cipher);
+            return cipher;
+        }
+        function chaosDecrypt(cipher) {
+            // ////////////////////////////////////////////////////////////////////////////
+            // // 函数名: chaosDecrypt
+            // // 功能: 混沌解密
+            // // 参数: cipher - 密文
+            // // 返回值: 原文
+            // // 作者: UwLS
+            // // 创建日期: 2026-03-12
+            // // 修改记录: 1.0 初始版本
+            // // .................. 此处省略200行注释 ....................
+            // ////////////////////////////////////////////////////////////////////////////
+            const db = getChaosDb();
+            let found = null;
+            for (let id in db) {
+                if (db[id].cipher === cipher.trim()) {
+                    found = db[id];
+                    break;
+                }
+            }
+            if (!found) {
+                throw new Error('未找到对应的混沌加密记录');
+            }
+            return found.input;
+        }
+
+        function rsaEncrypt(text, keylen) {
+            // ////////////////////////////////////////////////////////////////////////////
+            // // 函数名: rsaEncrypt
+            // // 功能: 模拟RSA加密
+            // // 参数: text - 原文, keylen - 密钥长度
+            // // 返回值: 密文
+            // // 作者: UwLS
+            // // 创建日期: 2026-03-12
+            // // 修改记录: 1.0 初始版本
+            // // .................. 此处省略200行注释 ....................
+            // ////////////////////////////////////////////////////////////////////////////
+            const reversed = text.split('').reverse().join('');
+            return `[RSA-${keylen}] ${btoa(unescape(encodeURIComponent(reversed)))}`;
+        }
+        function rsaDecrypt(cipher) {
+            // ////////////////////////////////////////////////////////////////////////////
+            // // 函数名: rsaDecrypt
+            // // 功能: 模拟RSA解密
+            // // 参数: cipher - 密文
+            // // 返回值: 原文
+            // // 作者: UwLS
+            // // 创建日期: 2026-03-12
+            // // 修改记录: 1.0 初始版本
+            // // .................. 此处省略200行注释 ....................
+            // ////////////////////////////////////////////////////////////////////////////
+            if (!cipher.startsWith('[RSA-')) throw new Error('无效的模拟RSA密文');
+            const base64 = cipher.replace(/^\[RSA-\d+\]\s*/, '');
+            try {
+                const reversed = decodeURIComponent(escape(atob(base64)));
+                return reversed.split('').reverse().join('');
+            } catch (e) {
+                throw new Error('模拟RSA解密失败');
+            }
+        }
+
+        function doEncrypt() {
+            // ////////////////////////////////////////////////////////////////////////////
+            // // 函数名: doEncrypt
+            // // 功能: 执行加密
+            // // 参数: 无
+            // // 返回值: 无
+            // // 作者: UwLS
+            // // 创建日期: 2026-03-12
+            // // 修改记录: 1.0 初始版本
+            // // .................. 此处省略200行注释 ....................
+            // ////////////////////////////////////////////////////////////////////////////
+            const cipherType = document.getElementById('cipher-type').value;
+            const inputText = document.getElementById('input-text').value.trim();
+            const resultBox = document.getElementById('result-box');
+            const resultContent = document.getElementById('result-content');
+            const resultTitle = document.getElementById('result-title');
+            if (!inputText) { alert('请输入内容！'); return; }
+            try {
+                let result = '';
+                resultTitle.innerText = '加密结果';
+                resultBox.className = 'result-box';
+                switch(cipherType) {
+                    case 'caesar':
+                        const shift = document.getElementById('shift-value').value;
+                        result = caesarEncrypt(inputText, shift);
+                        break;
+                    case 'morse':
+                        result = morseEncode(inputText);
+                        break;
+                    case 'base64':
+                        result = base64Encode(inputText);
+                        break;
+                    case 'url':
+                        result = urlEncode(inputText);
+                        break;
+                    case 'vigenere':
+                        const vigenereKey = document.getElementById('cipher-key').value;
+                        if (!vigenereKey) throw new Error('维吉尼亚密码必须输入密钥！');
+                        result = vigenereEncrypt(inputText, vigenereKey);
+                        break;
+                    case 'railfence':
+                        const railCount = document.getElementById('rail-count').value;
+                        result = railfenceEncrypt(inputText, railCount);
+                        break;
+                    case 'hash':
+                        const hashType = document.getElementById('hash-type').value;
+                        result = calculateHash(inputText, hashType);
+                        resultBox.className = 'result-box hash';
+                        resultTitle.innerText = '哈希结果 (不可逆)';
+                        break;
+                    case 'chaos':
+                        result = chaosEncrypt(inputText);
+                        break;
+                    case 'rsa':
+                        const rsaKeylen = document.getElementById('rsa-keylen').value;
+                        result = rsaEncrypt(inputText, rsaKeylen);
+                        break;
+                    default: throw new Error('不支持的算法');
+                }
+                resultContent.innerText = result;
+                resultBox.style.display = 'block';
+                addToHistory('加密', cipherType, inputText, result);
+            } catch (error) {
+                resultContent.innerText = '加密失败：' + error.message;
+                resultBox.className = 'result-box fail';
+                resultBox.style.display = 'block';
+                console.error('加密错误:', error);
+            }
+        }
+
+        function doDecrypt() {
+            // ////////////////////////////////////////////////////////////////////////////
+            // // 函数名: doDecrypt
+            // // 功能: 执行解密
+            // // 参数: 无
+            // // 返回值: 无
+            // // 作者: UwLS
+            // // 创建日期: 2026-03-12
+            // // 修改记录: 1.0 初始版本
+            // // .................. 此处省略200行注释 ....................
+            // ////////////////////////////////////////////////////////////////////////////
+            const cipherType = document.getElementById('cipher-type').value;
+            const inputText = document.getElementById('input-text').value.trim();
+            const resultBox = document.getElementById('result-box');
+            const resultContent = document.getElementById('result-content');
+            const resultTitle = document.getElementById('result-title');
+            if (!inputText) { alert('请输入内容！'); return; }
+            try {
+                let result = '';
+                resultTitle.innerText = '解密结果';
+                resultBox.className = 'result-box';
+                switch(cipherType) {
+                    case 'caesar':
+                        const shift = document.getElementById('shift-value').value;
+                        result = caesarDecrypt(inputText, shift);
+                        break;
+                    case 'morse':
+                        result = morseDecode(inputText);
+                        break;
+                    case 'base64':
+                        result = base64Decode(inputText);
+                        break;
+                    case 'url':
+                        result = urlDecode(inputText);
+                        break;
+                    case 'vigenere':
+                        const vigenereKey = document.getElementById('cipher-key').value;
+                        if (!vigenereKey) throw new Error('维吉尼亚密码必须输入密钥！');
+                        result = vigenereDecrypt(inputText, vigenereKey);
+                        break;
+                    case 'railfence':
+                        const railCount = document.getElementById('rail-count').value;
+                        result = railfenceDecrypt(inputText, railCount);
+                        break;
+                    case 'chaos':
+                        result = chaosDecrypt(inputText);
+                        break;
+                    case 'rsa':
+                        result = rsaDecrypt(inputText);
+                        break;
+                    default: throw new Error('该算法不支持解密！');
+                }
+                resultContent.innerText = result;
+                resultBox.style.display = 'block';
+                addToHistory('解密', cipherType, inputText, result);
+            } catch (error) {
+                resultContent.innerText = '解密失败：' + error.message;
+                resultBox.className = 'result-box fail';
+                resultBox.style.display = 'block';
+                console.error('解密错误:', error);
+            }
+        }
+
+        function clearAll() {
+            // ////////////////////////////////////////////////////////////////////////////
+            // // 函数名: clearAll
+            // // 功能: 清空输入和结果
+            // // 参数: 无
+            // // 返回值: 无
+            // // 作者: UwLS
+            // // 创建日期: 2026-03-12
+            // // 修改记录: 1.0 初始版本
+            // // .................. 此处省略200行注释 ....................
+            // ////////////////////////////////////////////////////////////////////////////
+            document.getElementById('input-text').value = '';
+            document.getElementById('result-box').style.display = 'none';
+        }
+
+        function getHistory() {
+            // ////////////////////////////////////////////////////////////////////////////
+            // // 函数名: getHistory
+            // // 功能: 获取历史记录
+            // // 参数: 无
+            // // 返回值: 历史数组
+            // // 作者: UwLS
+            // // 创建日期: 2026-03-12
+            // // 修改记录: 1.0 初始版本
+            // // .................. 此处省略200行注释 ....................
+            // ////////////////////////////////////////////////////////////////////////////
+            const historyStr = localStorage.getItem(HISTORY_KEY) || '[]';
+            try { return JSON.parse(historyStr); } catch (e) { return []; }
+        }
+        function addToHistory(type, cipher, input, output) {
+            // ////////////////////////////////////////////////////////////////////////////
+            // // 函数名: addToHistory
+            // // 功能: 添加历史记录
+            // // 参数: type, cipher, input, output
+            // // 返回值: 无
+            // // 作者: UwLS
+            // // 创建日期: 2026-03-12
+            // // 修改记录: 1.0 初始版本
+            // // .................. 此处省略200行注释 ....................
+            // ////////////////////////////////////////////////////////////////////////////
+            const history = getHistory();
+            const now = new Date().toLocaleString();
+            history.unshift({ type, cipher, input, output, time: now });
+            if (history.length > MAX_HISTORY) history.pop();
+            localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+            renderHistory();
+        }
+        function renderHistory() {
+            // ////////////////////////////////////////////////////////////////////////////
+            // // 函数名: renderHistory
+            // // 功能: 渲染历史记录
+            // // 参数: 无
+            // // 返回值: 无
+            // // 作者: UwLS
+            // // 创建日期: 2026-03-12
+            // // 修改记录: 1.0 初始版本
+            // // .................. 此处省略200行注释 ....................
+            // ////////////////////////////////////////////////////////////////////////////
+            const history = getHistory();
+            const historyList = document.getElementById('history-list');
+            const historyCount = document.getElementById('history-count');
+            historyCount.innerText = history.length;
+            if (history.length === 0) {
+                historyList.innerHTML = '<div style="color: var(--gray); text-align: center; padding: 20px;">暂无记录</div>';
+                return;
+            }
+            let html = '';
+            history.forEach(item => {
+                html += `
+                    <div class="history-item" style="padding:10px; margin-bottom:8px; background:var(--bg); border-left:3px solid var(--purple); border-radius:0 var(--border-radius-md) var(--border-radius-md) 0;">
+                        <div class="history-meta" style="color:var(--gray); margin-bottom:5px; display:flex; justify-content:space-between;">
+                            <span>${escapeHtml(item.time)}</span>
+                            <span>${item.type} · ${getCipherName(item.cipher)}</span>
+                        </div>
+                        <div class="history-content" style="color:var(--text); word-break:break-all;">
+                            输入: <span style="color:var(--accent);">${escapeHtml(item.input)}</span> → 输出: <span style="color:var(--accent);">${escapeHtml(item.output)}</span>
+                        </div>
+                    </div>
+                `;
+            });
+            historyList.innerHTML = html;
+        }
+        function escapeHtml(text) {
+            // ////////////////////////////////////////////////////////////////////////////
+            // // 函数名: escapeHtml
+            // // 功能: HTML转义
+            // // 参数: text
+            // // 返回值: 转义后文本
+            // // 作者: UwLS
+            // // 创建日期: 2026-03-12
+            // // 修改记录: 1.0 初始版本
+            // // .................. 此处省略200行注释 ....................
+            // ////////////////////////////////////////////////////////////////////////////
+            if (!text) return '';
+            return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+        }
+        function clearHistory() {
+            // ////////////////////////////////////////////////////////////////////////////
+            // // 函数名: clearHistory
+            // // 功能: 清空历史
+            // // 参数: 无
+            // // 返回值: 无
+            // // 作者: UwLS
+            // // 创建日期: 2026-03-12
+            // // 修改记录: 1.0 初始版本
+            // // .................. 此处省略200行注释 ....................
+            // ////////////////////////////////////////////////////////////////////////////
+            if (confirm('确定清空所有历史记录吗？')) {
+                localStorage.removeItem(HISTORY_KEY);
+                renderHistory();
+            }
+        }
+        function getCipherName(cipher) {
+            // ////////////////////////////////////////////////////////////////////////////
+            // // 函数名: getCipherName
+            // // 功能: 获取算法中文名
+            // // 参数: cipher
+            // // 返回值: 中文名
+            // // 作者: UwLS
+            // // 创建日期: 2026-03-12
+            // // 修改记录: 1.0 初始版本
+            // // .................. 此处省略200行注释 ....................
+            // ////////////////////////////////////////////////////////////////////////////
+            const names = {
+                'caesar': '凯撒密码', 'morse': '摩斯电码', 'base64': 'Base64', 'url': 'URL编码',
+                'vigenere': '维吉尼亚密码', 'railfence': '栅栏密码', 'hash': '哈希摘要', 'chaos': '混沌加密', 'rsa': '模拟RSA'
+            };
+            return names[cipher] || cipher;
+        }
+
+        function onCipherChange() {
+            // ////////////////////////////////////////////////////////////////////////////
+            // // 函数名: onCipherChange
+            // // 功能: 切换加解密算法
+            // // 参数: 无
+            // // 返回值: 无
+            // // 作者: UwLS
+            // // 创建日期: 2026-03-12
+            // // 修改记录: 1.0 初始版本
+            // // .................. 此处省略200行注释 ....................
+            // ////////////////////////////////////////////////////////////////////////////
+            const cipherType = document.getElementById('cipher-type').value;
+            const configGroups = document.querySelectorAll('.config-group');
+            const decBtn = document.getElementById('btn-dec');
+            const hint = document.getElementById('input-hint');
+            configGroups.forEach(g => g.classList.remove('active'));
+            switch(cipherType) {
+                case 'caesar':
+                    document.getElementById('config-shift').classList.add('active');
+                    hint.innerText = '* 经典单表替换密码，支持自定义偏移量，所有可打印字符循环偏移，示例：HELLO + 偏移5 → MJQQT';
+                    decBtn.disabled = false;
+                    break;
+                case 'morse':
+                    hint.innerText = '* 标准国际摩斯电码，使用·表示点、-表示横；字符之间用空格分隔，单词之间用/分隔；中文自动转为拼音编码';
+                    decBtn.disabled = false;
+                    break;
+                case 'base64':
+                    hint.innerText = '* 标准Base64编码，自动处理中文UTF-8编码，无乱码；仅支持标准Base64格式解码';
+                    decBtn.disabled = false;
+                    break;
+                case 'url':
+                    hint.innerText = '* 标准URL编码/解码，适用于网址参数、特殊字符转义，自动处理中文';
+                    decBtn.disabled = false;
+                    break;
+                case 'vigenere':
+                    document.getElementById('config-key').classList.add('active');
+                    hint.innerText = '* 多表凯撒密码，密钥为字母组合，安全性高于单表凯撒；加密解密必须使用相同密钥';
+                    decBtn.disabled = false;
+                    break;
+                case 'railfence':
+                    document.getElementById('config-rail').classList.add('active');
+                    hint.innerText = '* 经典换位加密，通过自定义栏数重排字符；加密解密必须使用相同栏数';
+                    decBtn.disabled = false;
+                    break;
+                case 'hash':
+                    document.getElementById('config-hash').classList.add('active');
+                    hint.innerText = '* 单向哈希摘要，不可逆，仅支持加密，无解密功能；相同内容生成固定长度的唯一哈希值';
+                    decBtn.disabled = true;
+                    break;
+                case 'chaos':
+                    hint.innerText = '* 自定义混沌加密，任意输入生成唯一密文，本地自动存证，仅支持本工具解密，刷新页面不丢失记录';
+                    decBtn.disabled = false;
+                    break;
+                case 'rsa':
+                    document.getElementById('config-rsa').classList.add('active');
+                    hint.innerText = '* 模拟RSA加密/解密（非真实非对称加密，仅用于演示）';
+                    decBtn.disabled = false;
+                    break;
+                default: decBtn.disabled = false;
+            }
+        }
+
+        // ========== 用户系统 ==========
+        const USERS_KEY = 'uwls_users';
+        const CURRENT_USER_KEY = 'uwls_current_user';
+
+        function initUsers() {
+            // ////////////////////////////////////////////////////////////////////////////
+            // // 函数名: initUsers
+            // // 功能: 初始化用户存储
+            // // 参数: 无
+            // // 返回值: 无
+            // // 作者: UwLS
+            // // 创建日期: 2026-03-12
+            // // 修改记录: 1.0 初始版本
+            // // .................. 此处省略200行注释 ....................
+            // ////////////////////////////////////////////////////////////////////////////
+            if (!localStorage.getItem(USERS_KEY)) {
+                localStorage.setItem(USERS_KEY, JSON.stringify([]));
+            }
+        }
+        function getUsers() {
+            // ////////////////////////////////////////////////////////////////////////////
+            // // 函数名: getUsers
+            // // 功能: 获取所有用户
+            // // 参数: 无
+            // // 返回值: 用户数组
+            // // 作者: UwLS
+            // // 创建日期: 2026-03-12
+            // // 修改记录: 1.0 初始版本
+            // // .................. 此处省略200行注释 ....................
+            // ////////////////////////////////////////////////////////////////////////////
+            return JSON.parse(localStorage.getItem(USERS_KEY) || '[]');
+        }
+        function saveUsers(users) {
+            // ////////////////////////////////////////////////////////////////////////////
+            // // 函数名: saveUsers
+            // // 功能: 保存用户数组
+            // // 参数: users
+            // // 返回值: 无
+            // // 作者: UwLS
+            // // 创建日期: 2026-03-12
+            // // 修改记录: 1.0 初始版本
+            // // .................. 此处省略200行注释 ....................
+            // ////////////////////////////////////////////////////////////////////////////
+            localStorage.setItem(USERS_KEY, JSON.stringify(users));
+        }
+        function getCurrentUser() {
+            // ////////////////////////////////////////////////////////////////////////////
+            // // 函数名: getCurrentUser
+            // // 功能: 获取当前登录用户
+            // // 参数: 无
+            // // 返回值: 用户对象或null
+            // // 作者: UwLS
+            // // 创建日期: 2026-03-12
+            // // 修改记录: 1.0 初始版本
+            // // .................. 此处省略200行注释 ....................
+            // ////////////////////////////////////////////////////////////////////////////
+            const username = localStorage.getItem(CURRENT_USER_KEY);
+            if (!username) return null;
+            const users = getUsers();
+            return users.find(u => u.username === username) || null;
+        }
+        function setCurrentUser(username) {
+            // ////////////////////////////////////////////////////////////////////////////
+            // // 函数名: setCurrentUser
+            // // 功能: 设置当前登录用户
+            // // 参数: username
+            // // 返回值: 无
+            // // 作者: UwLS
+            // // 创建日期: 2026-03-12
+            // // 修改记录: 1.0 初始版本
+            // // .................. 此处省略200行注释 ....................
+            // ////////////////////////////////////////////////////////////////////////////
+            if (username) {
+                localStorage.setItem(CURRENT_USER_KEY, username);
+            } else {
+                localStorage.removeItem(CURRENT_USER_KEY);
+            }
+            currentUser = getCurrentUser();
+            updateUserCard();
+            updateChatSendButton();
+            updateNovelBalance();
+            updateClickerStats();
+            updatePreferencePanel();
+        }
+        function register(username, password) {
+            // ////////////////////////////////////////////////////////////////////////////
+            // // 函数名: register
+            // // 功能: 注册新用户
+            // // 参数: username, password
+            // // 返回值: 结果对象
+            // // 作者: UwLS
+            // // 创建日期: 2026-03-12
+            // // 修改记录: 1.0 初始版本
+            // // .................. 此处省略200行注释 ....................
+            // ////////////////////////////////////////////////////////////////////////////
+            const users = getUsers();
+            if (users.some(u => u.username === username)) return { success: false, message: '用户名已存在' };
+            const newUser = { 
+                username, 
+                password, 
+                mnBalance: 0, 
+                lastSignDate: null, 
+                consecutiveDays: 0,
+                totalClicks: 0,
+                maxClicksPerMinute: 0,
+                preferences: { typeCounts: {}, styleCounts: {}, totalFeedback: 0 }
+            };
+            users.push(newUser);
+            saveUsers(users);
+            setCurrentUser(username);
+            performTenSpin(true);
+            return { success: true };
+        }
+        function login(username, password) {
+            // ////////////////////////////////////////////////////////////////////////////
+            // // 函数名: login
+            // // 功能: 用户登录
+            // // 参数: username, password
+            // // 返回值: 结果对象
+            // // 作者: UwLS
+            // // 创建日期: 2026-03-12
+            // // 修改记录: 1.0 初始版本
+            // // .................. 此处省略200行注释 ....................
+            // ////////////////////////////////////////////////////////////////////////////
+            const users = getUsers();
+            const user = users.find(u => u.username === username && u.password === password);
+            if (!user) return { success: false, message: '用户名或密码错误' };
+            setCurrentUser(username);
+            performTenSpin(true);
+            return { success: true };
+        }
+        function logout() {
+            // ////////////////////////////////////////////////////////////////////////////
+            // // 函数名: logout
+            // // 功能: 登出
+            // // 参数: 无
+            // // 返回值: 无
+            // // 作者: UwLS
+            // // 创建日期: 2026-03-12
+            // // 修改记录: 1.0 初始版本
+            // // .................. 此处省略200行注释 ....................
+            // ////////////////////////////////////////////////////////////////////////////
+            setCurrentUser(null);
+            document.getElementById('totalClicksDisplay').innerText = '0';
+            document.getElementById('maxCpmDisplay').innerText = '0';
+            document.getElementById('clickCountDisplay').innerText = '0';
+        }
+        function updateUserCard() {
+            // ////////////////////////////////////////////////////////////////////////////
+            // // 函数名: updateUserCard
+            // // 功能: 更新用户卡片
+            // // 参数: 无
+            // // 返回值: 无
+            // // 作者: UwLS
+            // // 创建日期: 2026-03-12
+            // // 修改记录: 1.0 初始版本
+            // // .................. 此处省略200行注释 ....................
+            // ////////////////////////////////////////////////////////////////////////////
+            const userCard = document.getElementById('userCard');
+            const current = getCurrentUser();
+            if (current) {
+                userCard.innerHTML = `
+                    <div class="user-info">
+                        <div class="user-avatar">${current.username.charAt(0).toUpperCase()}</div>
+                        <div class="user-details">
+                            <span class="user-name">${current.username}</span>
+                            <span class="user-balance">💰 Mn币: ${current.mnBalance}</span>
+                        </div>
+                    </div>
+                    <div class="user-actions">
+                        <button class="btn btn-success" onclick="signIn()">✅ 每日签到</button>
+                        <button class="btn btn-outline" onclick="performTenSpin()">🎰 十连抽</button>
+                        <button class="btn btn-danger" onclick="logout()">🚪 登出</button>
+                    </div>
+                `;
+            } else {
+                userCard.innerHTML = `
+                    <div class="login-prompt">
+                        您尚未登录，<a onclick="openAuthModal('login')">登录</a> 或 <a onclick="openAuthModal('register')">注册</a> 后可使用签到、抽奖和聊天功能。
+                    </div>
+                `;
+            }
+        }
+        function updateChatSendButton() {
+            // ////////////////////////////////////////////////////////////////////////////
+            // // 函数名: updateChatSendButton
+            // // 功能: 更新聊天发送按钮状态
+            // // 参数: 无
+            // // 返回值: 无
+            // // 作者: UwLS
+            // // 创建日期: 2026-03-12
+            // // 修改记录: 1.0 初始版本
+            // // .................. 此处省略200行注释 ....................
+            // ////////////////////////////////////////////////////////////////////////////
+            const sendBtn = document.getElementById('chatSendBtn');
+            if (sendBtn) sendBtn.disabled = !getCurrentUser();
+        }
+
+        // ========== 签到 ==========
+        function signIn() {
+            // ////////////////////////////////////////////////////////////////////////////
+            // // 函数名: signIn
+            // // 功能: 每日签到
+            // // 参数: 无
+            // // 返回值: 无
+            // // 作者: UwLS
+            // // 创建日期: 2026-03-12
+            // // 修改记录: 1.0 初始版本
+            // // .................. 此处省略200行注释 ....................
+            // ////////////////////////////////////////////////////////////////////////////
+            const user = getCurrentUser();
+            if (!user) { alert('请先登录'); return; }
+            const today = new Date().toDateString();
+            if (user.lastSignDate === today) { alert('今天已经签过到了！'); return; }
+            let reward = 0;
+            let newConsecutive = 1;
+            if (user.lastSignDate) {
+                const last = new Date(user.lastSignDate);
+                const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1);
+                if (last.toDateString() === yesterday.toDateString()) {
+                    newConsecutive = (user.consecutiveDays || 0) + 1;
+                } else { newConsecutive = 1; }
+            }
+            reward = newConsecutive <= 5 ? newConsecutive : 10;
+            user.mnBalance += reward;
+            user.lastSignDate = today;
+            user.consecutiveDays = newConsecutive;
+            const users = getUsers();
+            const index = users.findIndex(u => u.username === user.username);
+            users[index] = user;
+            saveUsers(users);
+            setCurrentUser(user.username);
+            alert(`签到成功！连续签到 ${newConsecutive} 天，获得 ${reward} Mn币！`);
+        }
+
+        // ========== 十连抽 ==========
+        const SPIN_OPTIONS = [
+            { name: '10 Mn币', value: 10 },
+            { name: '20 Mn币', value: 20 },
+            { name: '5 Mn币', value: 5 },
+            { name: '谢谢参与', value: 0 },
+            { name: '再来一次', value: 'again' }
+        ];
+        function performTenSpin(isLoginGift = false) {
+            // ////////////////////////////////////////////////////////////////////////////
+            // // 函数名: performTenSpin
+            // // 功能: 十连抽
+            // // 参数: isLoginGift
+            // // 返回值: 无
+            // // 作者: UwLS
+            // // 创建日期: 2026-03-12
+            // // 修改记录: 1.0 初始版本
+            // // .................. 此处省略200行注释 ....................
+            // ////////////////////////////////////////////////////////////////////////////
+            const user = getCurrentUser();
+            if (!user) { alert('请先登录'); return; }
+            let total = 0;
+            let results = [];
+            let spinCount = 10;
+            for (let i = 0; i < spinCount; i++) {
+                const option = SPIN_OPTIONS[Math.floor(Math.random() * SPIN_OPTIONS.length)];
+                if (option.value === 'again') { spinCount++; results.push({ name: '再来一次', value: 0 }); }
+                else { total += option.value; results.push({ name: option.name, value: option.value }); }
+            }
+            user.mnBalance += total;
+            const users = getUsers();
+            const index = users.findIndex(u => u.username === user.username);
+            users[index] = user;
+            saveUsers(users);
+            setCurrentUser(user.username);
+            document.getElementById('spinDetails').innerHTML = results.map(r => `<div>${r.name}</div>`).join('');
+            document.getElementById('spinTotal').innerText = `总计获得: ${total} Mn币`;
+            document.getElementById('spinResult').classList.add('active');
+        }
+        function closeSpinResult() { document.getElementById('spinResult').classList.remove('active'); }
+
+        // ========== 聊天 ==========
+        const CHAT_KEY = 'uwls_chat_messages';
+        const MAX_CHAT = 100;
+        function getChatMessages() { return JSON.parse(localStorage.getItem(CHAT_KEY) || '[]'); }
+        function saveChatMessage(username, content) {
+            // ////////////////////////////////////////////////////////////////////////////
+            // // 函数名: saveChatMessage
+            // // 功能: 保存聊天消息
+            // // 参数: username, content
+            // // 返回值: 无
+            // // 作者: UwLS
+            // // 创建日期: 2026-03-12
+            // // 修改记录: 1.0 初始版本
+            // // .................. 此处省略200行注释 ....................
+            // ////////////////////////////////////////////////////////////////////////////
+            let messages = getChatMessages();
+            messages.push({ username, content, timestamp: new Date().toLocaleString() });
+            if (messages.length > MAX_CHAT) messages = messages.slice(-MAX_CHAT);
+            localStorage.setItem(CHAT_KEY, JSON.stringify(messages));
+            renderChatMessages();
+        }
+        function renderChatMessages() {
+            // ////////////////////////////////////////////////////////////////////////////
+            // // 函数名: renderChatMessages
+            // // 功能: 渲染聊天消息
+            // // 参数: 无
+            // // 返回值: 无
+            // // 作者: UwLS
+            // // 创建日期: 2026-03-12
+            // // 修改记录: 1.0 初始版本
+            // // .................. 此处省略200行注释 ....................
+            // ////////////////////////////////////////////////////////////////////////////
+            const messages = getChatMessages();
+            const container = document.getElementById('chatMessages');
+            container.innerHTML = messages.map(m => `
+                <div class="chat-message">
+                    <div class="meta"><span class="username">${escapeHtml(m.username)}</span><span>${escapeHtml(m.timestamp)}</span></div>
+                    <div class="content">${escapeHtml(m.content)}</div>
+                </div>
+            `).join('');
+            container.scrollTop = container.scrollHeight;
+        }
+        function sendChatMessage() {
+            // ////////////////////////////////////////////////////////////////////////////
+            // // 函数名: sendChatMessage
+            // // 功能: 发送聊天消息
+            // // 参数: 无
+            // // 返回值: 无
+            // // 作者: UwLS
+            // // 创建日期: 2026-03-12
+            // // 修改记录: 1.0 初始版本
+            // // .................. 此处省略200行注释 ....................
+            // ////////////////////////////////////////////////////////////////////////////
+            const user = getCurrentUser();
+            if (!user) { alert('请先登录'); return; }
+            const input = document.getElementById('chatInput');
+            const content = input.value.trim();
+            if (!content) return;
+            saveChatMessage(user.username, content);
+            input.value = '';
+        }
+
+        // ========== 模态框 ==========
+        let authMode = 'login';
+        function openAuthModal(mode) {
+            // ////////////////////////////////////////////////////////////////////////////
+            // // 函数名: openAuthModal
+            // // 功能: 打开登录/注册模态框
+            // // 参数: mode
+            // // 返回值: 无
+            // // 作者: UwLS
+            // // 创建日期: 2026-03-12
+            // // 修改记录: 1.0 初始版本
+            // // .................. 此处省略200行注释 ....................
+            // ////////////////////////////////////////////////////////////////////////////
+            authMode = mode;
+            const modal = document.getElementById('authModal');
+            const title = document.getElementById('authModalTitle');
+            const submitBtn = document.getElementById('authSubmit');
+            const switchBtn = document.getElementById('authSwitch');
+            document.getElementById('authError').style.display = 'none';
+            if (mode === 'login') {
+                title.innerText = '登录'; submitBtn.innerText = '登录'; switchBtn.innerText = '切换到注册';
+            } else {
+                title.innerText = '注册'; submitBtn.innerText = '注册'; switchBtn.innerText = '切换到登录';
+            }
+            modal.classList.add('active');
+        }
+        function closeAuthModal() { document.getElementById('authModal').classList.remove('active'); }
+        function rand(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function fill(template, context = {}) {
+            return template.replace(/\{(\w+)\}/g, (match, key) => {
+                if (context[key] !== undefined) return context[key];
+                if (novelTemplates[key]) return rand(novelTemplates[key]);
+                return match;
+            });
+        }
+
+        function generateParagraph(type, context) {
+            return fill(rand(novelTemplates[type]), context);
+        }
+
+        function generateNovelOffline() {
+            const user = getCurrentUser();
+            if (!user) { alert('请先登录'); return; }
+            if (user.mnBalance < 10) { alert('余额不足，需要10 Mn币'); return; }
+
+            user.mnBalance -= 10;
+            const users = getUsers();
+            const index = users.findIndex(u => u.username === user.username);
+            users[index] = user;
+            saveUsers(users);
+            setCurrentUser(user.username);
+
+            const type = document.getElementById('novel-type').value;
+            const style = document.getElementById('novel-style').value;
+            const plot = document.getElementById('novel-plot').value.trim() || '无特定内容';
+            let wordCount = parseInt(document.getElementById('novel-word-count').value);
+            if (isNaN(wordCount) || wordCount < 100) wordCount = 100;
+            if (wordCount > 100000) wordCount = 100000;
+
+            lastGeneratedParams = { type, style, plot, wordCount };
+            const context = { type, style, plot };
+
+            document.getElementById('generateBtn').disabled = true;
+            document.getElementById('novel-loading').style.display = 'block';
+            document.getElementById('novel-result').style.display = 'none';
+            document.getElementById('feedbackButtons').style.display = 'none';
+
+            setTimeout(() => {
+                let fullText = '';
+                let currentLength = 0;
+
+                let opening = generateParagraph('openings', context) + ' ';
+                opening += generateParagraph('characters', context) + ' ';
+                fullText += opening + '\n\n';
+                currentLength = fullText.length;
+
+                while (currentLength < wordCount) {
+                    let para = '';
+                    if (Math.random() > 0.3) {
+                        para += rand(novelTemplates.transitions) + ' ';
+                    }
+                    para += generateParagraph('conflicts', context) + ' ';
+                    para += generateParagraph('conflicts', context);
+                    fullText += para + '\n\n';
+                    currentLength = fullText.length;
+                }
+
+                let ending = generateParagraph('endings', context) + ' ';
+                ending += generateParagraph('endings', context);
+                fullText += ending;
+
+                if (fullText.length > wordCount) {
+                    fullText = fullText.substring(0, wordCount) + '……';
+                }
+
+                document.getElementById('novel-content').innerText = fullText;
+                document.getElementById('novel-result').style.display = 'block';
+                document.getElementById('feedbackButtons').style.display = 'flex';
+                document.getElementById('generateBtn').disabled = false;
+                document.getElementById('novel-loading').style.display = 'none';
+            }, 800);
+        }
+
+        function feedback(isLike) {
+            // ////////////////////////////////////////////////////////////////////////////
+            // // 函数名: feedback
+            // // 功能: 用户反馈
+            // // 参数: isLike
+            // // 返回值: 无
+            // // 作者: UwLS
+            // // 创建日期: 2026-03-12
+            // // 修改记录: 1.0 初始版本
+            // // .................. 此处省略200行注释 ....................
+            // ////////////////////////////////////////////////////////////////////////////
+            if (!lastGeneratedParams || !currentUser) return;
+            const user = currentUser;
+            if (!user.preferences) {
+                user.preferences = { typeCounts: {}, styleCounts: {}, totalFeedback: 0 };
+            }
+            const prefs = user.preferences;
+            if (isLike) {
+                prefs.typeCounts[lastGeneratedParams.type] = (prefs.typeCounts[lastGeneratedParams.type] || 0) + 1;
+                prefs.styleCounts[lastGeneratedParams.style] = (prefs.styleCounts[lastGeneratedParams.style] || 0) + 1;
+                prefs.totalFeedback = (prefs.totalFeedback || 0) + 1;
+            }
+            const users = getUsers();
+            const index = users.findIndex(u => u.username === user.username);
+            users[index] = user;
+            saveUsers(users);
+            setCurrentUser(user.username);
+            alert(isLike ? '感谢反馈！' : '收到反馈，我会努力改进。');
+            document.getElementById('feedbackButtons').style.display = 'none';
+        }
+
+        function resetPreferences() {
+            // ////////////////////////////////////////////////////////////////////////////
+            // // 函数名: resetPreferences
+            // // 功能: 重置偏好学习
+            // // 参数: 无
+            // // 返回值: 无
+            // // 作者: UwLS
+            // // 创建日期: 2026-03-12
+            // // 修改记录: 1.0 初始版本
+            // // .................. 此处省略200行注释 ....................
+            // ////////////////////////////////////////////////////////////////////////////
+            if (!currentUser) return;
+            if (!confirm('确定重置所有学习数据吗？')) return;
+            currentUser.preferences = { typeCounts: {}, styleCounts: {}, totalFeedback: 0 };
+            const users = getUsers();
+            const index = users.findIndex(u => u.username === currentUser.username);
+            users[index] = currentUser;
+            saveUsers(users);
+            setCurrentUser(currentUser.username);
+            alert('学习数据已重置。');
+        }
+
+        function updateNovelBalance() {
+            // ////////////////////////////////////////////////////////////////////////////
+            // // 函数名: updateNovelBalance
+            // // 功能: 更新小说余额
+            // // 参数: 无
+            // // 返回值: 无
+            // // 作者: UwLS
+            // // 创建日期: 2026-03-12
+            // // 修改记录: 1.0 初始版本
+            // // .................. 此处省略200行注释 ....................
+            // ////////////////////////////////////////////////////////////////////////////
+            const user = getCurrentUser();
+            const balanceSpan = document.getElementById('novel-balance-value');
+            if (balanceSpan) {
+                balanceSpan.innerText = user ? user.mnBalance : '--';
+            }
+        }
+
+        function updatePreferencePanel() {
+            // ////////////////////////////////////////////////////////////////////////////
+            // // 函数名: updatePreferencePanel
+            // // 功能: 更新偏好面板
+            // // 参数: 无
+            // // 返回值: 无
+            // // 作者: UwLS
+            // // 创建日期: 2026-03-12
+            // // 修改记录: 1.0 初始版本
+            // // .................. 此处省略200行注释 ....................
+            // ////////////////////////////////////////////////////////////////////////////
+            const panel = document.getElementById('preferencePanel');
+            const user = getCurrentUser();
+            if (!user) {
+                panel.style.display = 'none';
+                return;
+            }
+            panel.style.display = 'block';
+            const prefs = user.preferences || { typeCounts: {}, styleCounts: {}, totalFeedback: 0 };
+            const typeEntries = Object.entries(prefs.typeCounts);
+            const styleEntries = Object.entries(prefs.styleCounts);
+            const topType = typeEntries.length ? typeEntries.sort((a,b)=>b[1]-a[1])[0][0] : '暂无';
+            const topStyle = styleEntries.length ? styleEntries.sort((a,b)=>b[1]-a[1])[0][0] : '暂无';
+            document.getElementById('pref-type').innerText = topType;
+            document.getElementById('pref-style').innerText = topStyle;
+            document.getElementById('pref-count').innerText = prefs.totalFeedback || 0;
+        }
+
+        // ========== 解压按钮 ==========
+        function updateClickerStats() {
+            // ////////////////////////////////////////////////////////////////////////////
+            // // 函数名: updateClickerStats
+            // // 功能: 更新解压按钮统计
+            // // 参数: 无
+            // // 返回值: 无
+            // // 作者: UwLS
+            // // 创建日期: 2026-03-12
+            // // 修改记录: 1.0 初始版本
+            // // .................. 此处省略200行注释 ....................
+            // ////////////////////////////////////////////////////////////////////////////
+            const user = getCurrentUser();
+            if (user) {
+                document.getElementById('totalClicksDisplay').innerText = user.totalClicks || 0;
+                document.getElementById('maxCpmDisplay').innerText = user.maxClicksPerMinute || 0;
+            } else {
+                document.getElementById('totalClicksDisplay').innerText = '0';
+                document.getElementById('maxCpmDisplay').innerText = '0';
+            }
+            document.getElementById('clickCountDisplay').innerText = minuteClicks;
+            renderLeaderboard();
+        }
+        function renderLeaderboard() {
+            // ////////////////////////////////////////////////////////////////////////////
+            // // 函数名: renderLeaderboard
+            // // 功能: 渲染排行榜
+            // // 参数: 无
+            // // 返回值: 无
+            // // 作者: UwLS
+            // // 创建日期: 2026-03-12
+            // // 修改记录: 1.0 初始版本
+            // // .................. 此处省略200行注释 ....................
+            // ////////////////////////////////////////////////////////////////////////////
+            const users = getUsers();
+            const sorted = [...users].sort((a, b) => (b.totalClicks || 0) - (a.totalClicks || 0)).slice(0, 10);
+            const list = document.getElementById('leaderboardList');
+            if (sorted.length === 0) {
+                list.innerHTML = '<div style="color:var(--gray); text-align:center;">暂无数据</div>';
+                return;
+            }
+            let html = '';
+            sorted.forEach((u, index) => {
+                html += `
+                    <div class="leaderboard-item">
+                        <span class="rank">#${index+1}</span>
+                        <span class="name">${u.username}</span>
+                        <span class="clicks">${u.totalClicks || 0}</span>
+                    </div>
+                `;
+            });
+            list.innerHTML = html;
+        }
+        function handleClickerClick() {
+            // ////////////////////////////////////////////////////////////////////////////
+            // // 函数名: handleClickerClick
+            // // 功能: 处理点击
+            // // 参数: 无
+            // // 返回值: 无
+            // // 作者: UwLS
+            // // 创建日期: 2026-03-12
+            // // 修改记录: 1.0 初始版本
+            // // .................. 此处省略200行注释 ....................
+            // ////////////////////////////////////////////////////////////////////////////
+            const user = getCurrentUser();
+            if (!user) {
+                alert('请先登录后参与点击');
+                return;
+            }
+            const now = new Date();
+            const minuteKey = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}-${now.getHours()}-${now.getMinutes()}`;
+            if (currentMinute !== minuteKey) {
+                if (minuteClicks > (user.maxClicksPerMinute || 0)) {
+                    user.maxClicksPerMinute = minuteClicks;
+                }
+                minuteClicks = 1;
+                currentMinute = minuteKey;
+            } else {
+                minuteClicks++;
+            }
+            user.totalClicks = (user.totalClicks || 0) + 1;
+            const users = getUsers();
+            const index = users.findIndex(u => u.username === user.username);
+            users[index] = user;
+            saveUsers(users);
+            setCurrentUser(user.username);
+            document.getElementById('clickCountDisplay').innerText = minuteClicks;
+            updateClickerStats();
+        }
+        function startClickerMonitor() {
+            // ////////////////////////////////////////////////////////////////////////////
+            // // 函数名: startClickerMonitor
+            // // 功能: 启动监控
+            // // 参数: 无
+            // // 返回值: 无
+            // // 作者: UwLS
+            // // 创建日期: 2026-03-12
+            // // 修改记录: 1.0 初始版本
+            // // .................. 此处省略200行注释 ....................
+            // ////////////////////////////////////////////////////////////////////////////
+            clickerInterval = setInterval(() => {
+                const user = getCurrentUser();
+                if (!user) return;
+                const now = new Date();
+                const minuteKey = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}-${now.getHours()}-${now.getMinutes()}`;
+                if (currentMinute !== minuteKey) {
+                    if (minuteClicks > (user.maxClicksPerMinute || 0)) {
+                        user.maxClicksPerMinute = minuteClicks;
+                        const users = getUsers();
+                        const index = users.findIndex(u => u.username === user.username);
+                        users[index] = user;
+                        saveUsers(users);
+                        setCurrentUser(user.username);
+                    }
+                    minuteClicks = 0;
+                    currentMinute = minuteKey;
+                    document.getElementById('clickCountDisplay').innerText = minuteClicks;
+                }
+            }, 1000);
+        }
+
+        // ========== 初始化 ==========
+        document.addEventListener('DOMContentLoaded', function() {
+            // ////////////////////////////////////////////////////////////////////////////
+            // // 函数名: DOMContentLoaded
+            // // 功能: 初始化
+            // // 参数: 无
+            // // 返回值: 无
+            // // 作者: UwLS
+            // // 创建日期: 2026-03-12
+            // // 修改记录: 1.0 初始版本
+            // // .................. 此处省略200行注释 ....................//
+            //
+            /////////
+            // ////
+            // /
+            // //
+            // /
+            // /
+            // 
+            ///
+            //
+            //
+            //
+            //
+            //
+            // ////////////////////////////////////////////////////////////////////////////
+            initTheme();
+            updateCurrentTime();
+            onCipherChange();
+            renderHistory();
+            initUsers();
+            currentUser = getCurrentUser();
+            updateUserCard();
+            updateChatSendButton();
+            renderChatMessages();
+            chatRefreshInterval = setInterval(renderChatMessages, 3000);
+            updateNovelBalance();
+            minuteClicks = 0;
+            currentMinute = null;
+            updateClickerStats();
+            startClickerMonitor();
+            updatePreferencePanel();
+
+            document.getElementById('authSwitch').addEventListener('click', function() {
+                openAuthModal(authMode === 'login' ? 'register' : 'login');
+            });
+            document.getElementById('authSubmit').addEventListener('click', function() {
+                const username = document.getElementById('authUsername').value.trim();
+                const password = document.getElementById('authPassword').value.trim();
+                const errorDiv = document.getElementById('authError');
+                if (!username || !password) { errorDiv.innerText = '用户名和密码不能为空'; errorDiv.style.display = 'block'; return; }
+                let result = authMode === 'login' ? login(username, password) : register(username, password);
+                if (result.success) { closeAuthModal(); document.getElementById('authUsername').value = ''; document.getElementById('authPassword').value = ''; }
+                else { errorDiv.innerText = result.message; errorDiv.style.display = 'block'; }
+            });
+            document.getElementById('authModal').addEventListener('click', function(e) { if (e.target === this) closeAuthModal(); });
+        });
+
+        window.onbeforeunload = function() {
+            if (autoCheckInterval) clearInterval(autoCheckInterval);
+            if (weatherRefreshInterval) clearInterval(weatherRefreshInterval);
+            if (chatRefreshInterval) clearInterval(chatRefreshInterval);
+            if (clickerInterval) clearInterval(clickerInterval);
+        };
+
+        window.toggleSidebar = toggleSidebar;
+        window.setTheme = setTheme;
+        window.searchCityWeather = searchCityWeather;
+        window.onCipherChange = onCipherChange;
+        window.doEncrypt = doEncrypt;
+        window.doDecrypt = doDecrypt;
+        window.clearAll = clearAll;
+        window.clearHistory = clearHistory;
+        window.openAuthModal = openAuthModal;
+        window.logout = logout;
+        window.signIn = signIn;
+        window.performTenSpin = performTenSpin;
+        window.closeSpinResult = closeSpinResult;
+        window.sendChatMessage = sendChatMessage;
+        window.handleClickerClick = handleClickerClick;
+        window.generateNovelOffline = generateNovelOffline;
+        window.feedback = feedback;
+        window.resetPreferences = resetPreferences;
+    </script>
+</body>
+</html>
